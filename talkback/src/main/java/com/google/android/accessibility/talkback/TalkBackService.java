@@ -1576,13 +1576,18 @@ public class TalkBackService extends AccessibilityServiceCompat
     SharedPreferencesUtils.migrateSharedPreferences(this);
     prefs = SharedPreferencesUtils.getSharedPreferences(this);
     // TalkBack OV: the focus trace is off unless the user turned it on in developer settings.
-    FocusTrace.setEnabled(
-        this,
-        SharedPreferencesUtils.getBooleanPref(
-            prefs,
-            getResources(),
-            R.string.pref_focus_trace_key,
-            R.bool.pref_focus_trace_default));
+    // TalkBack OV: our own diagnostics must never stop the screen reader from starting.
+    try {
+      FocusTrace.setEnabled(
+          this,
+          SharedPreferencesUtils.getBooleanPref(
+              prefs,
+              getResources(),
+              R.string.pref_focus_trace_key,
+              R.bool.pref_focus_trace_default));
+    } catch (RuntimeException e) {
+      LogUtils.w(TAG, "Focus trace did not start: %s", e.getMessage());
+    }
 
     if (FeatureFlagReader.usePeriodAsSeparator(getBaseContext())) {
       CompositorUtils.usePeriodAsSeparator();

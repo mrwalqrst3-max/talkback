@@ -23,6 +23,7 @@ import com.google.android.accessibility.talkback.training.TrainingSectionLoggerI
 import com.google.android.accessibility.talkback.training.content.TutorialContentSupplierImpl;
 import com.google.android.accessibility.talkback.trainingcommon.TrainingActivityInterfaceInjector;
 import com.google.android.accessibility.talkback.trainingcommon.content.TutorialContentInterfaceInjector;
+import android.util.Log;
 import com.google.android.accessibility.utils.FormFactorUtils;
 import com.google.android.play.core.splitcompat.SplitCompatApplication;
 
@@ -34,9 +35,16 @@ public class TalkBackApplication extends SplitCompatApplication {
 
   @Override
   public void onCreate() {
+    // TalkBack OV: installed before anything else, so a crash in our own startup is reported too.
+    com.google.android.accessibility.talkback.crash.CrashReporter.install(this);
     super.onCreate();
 
-    com.google.android.accessibility.talkback.plugins.PluginRuntime.initialize(this);
+    // TalkBack OV: our plugin host must never be able to stop the screen reader from starting.
+    try {
+      com.google.android.accessibility.talkback.plugins.PluginRuntime.initialize(this);
+    } catch (RuntimeException | LinkageError e) {
+      Log.w("TalkBackApplication", "Plugin runtime did not start: " + e);
+    }
 
     FormFactorUtils.initialize(this);
     PackageNameProvider.initialize(this);

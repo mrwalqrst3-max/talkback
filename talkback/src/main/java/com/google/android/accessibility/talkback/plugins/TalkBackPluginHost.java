@@ -11,6 +11,7 @@ import android.content.Context;
 import android.graphics.Path;
 import android.speech.tts.TextToSpeech;
 import android.util.Log;
+import org.checkerframework.checker.nullness.qual.Nullable;
 import android.view.accessibility.AccessibilityNodeInfo;
 import com.google.android.accessibility.talkback.TalkBackService;
 import java.io.File;
@@ -31,17 +32,41 @@ public final class TalkBackPluginHost implements JieshuoServiceFacade.PluginHost
   public TalkBackPluginHost(Context context) {
     this.context = context.getApplicationContext();
     this.manager = new PluginManager(this.context);
-    this.tts = new TextToSpeech(this.context, status -> {
-      ttsReady = status == TextToSpeech.SUCCESS;
-      TextToSpeech engine = this.tts;
-      if (ttsReady && engine != null) {
+    // TalkBack OV: no speech engine here. The host is created when the app process starts, and a
+    // second engine at that moment is heavy enough to hurt on a low-memory device. It is created
+    // on the first plugin that actually speaks, and a failure there is not fatal.
+  }
+
+  /** The speech engine, created the first time a plugin speaks. */
+  private @Nullable TextToSpeech ensureTts() {
+    TextToSpeech engine = tts;
+    if (engine != null) {
+      return engine;
+    }
+    synchronized (this) {
+      if (tts == null) {
         try {
-          engine.setLanguage(Locale.getDefault());
-        } catch (RuntimeException e) {
-          // Missing voice data for the locale is not fatal.
+          tts =
+              new TextToSpeech(
+                  context,
+                  status -> {
+                    ttsReady = status == TextToSpeech.SUCCESS;
+                    TextToSpeech created = tts;
+                    if (ttsReady && created != null) {
+                      try {
+                        created.setLanguage(Locale.getDefault());
+                      } catch (RuntimeException e) {
+                        // Missing voice data for the locale is not fatal.
+                      }
+                    }
+                  });
+        } catch (RuntimeException | LinkageError e) {
+          Log.w(TAG, "Could not start the plugin speech engine: " + e);
+          return null;
         }
       }
-    });
+      return tts;
+    }
   }
 
   // Speech ------------------------------------------------------------
@@ -51,8 +76,13 @@ public final class TalkBackPluginHost implements JieshuoServiceFacade.PluginHost
     if (text == null || text.isEmpty()) {
       return;
     }
-    if (tts != null && ttsReady) {
-      tts.speak(text, TextToSpeech.QUEUE_ADD, null, "talkback-plugin");
+    TextToSpeech engine = ensureTts();
+    if (engine != null && ttsReady) {
+      try {
+        engine.speak(text, TextToSpeech.QUEUE_ADD, null, "talkback-plugin");
+      } catch (RuntimeException e) {
+        Log.w(TAG, "Plugin speech failed: " + e);
+      }
     }
   }
 

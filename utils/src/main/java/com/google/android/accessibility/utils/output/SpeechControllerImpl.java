@@ -2025,7 +2025,15 @@ public class SpeechControllerImpl implements SpeechController {
       // TalkBack OV: the pronunciation layer sits on the one path every utterance takes, so nothing
       // is spoken without passing through it. A literal reading comes back exactly as written.
       if (textNormalizer != null && text != null) {
-        text = textNormalizer.normalize(text, feedbackItem.hasFlag(FeedbackItem.FLAG_LITERAL_TEXT));
+        // The pronunciation layer can cost the pronunciation, never the speech: if it throws, the
+        // text is spoken exactly as it was before the layer existed.
+        try {
+          text =
+              textNormalizer.normalize(
+                  text, feedbackItem.hasFlag(FeedbackItem.FLAG_LITERAL_TEXT));
+        } catch (RuntimeException e) {
+          LogUtils.w(TAG, "Pronunciation layer failed, speaking as written: %s", e.getMessage());
+        }
       }
     }
     final Locale locale = fragment.getLocale();

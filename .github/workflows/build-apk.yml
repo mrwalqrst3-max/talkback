@@ -51,6 +51,9 @@ jobs:
           echo "KEY_ALIAS=$KEY_ALIAS" >> "$GITHUB_ENV"
           echo "KEY_PASSWORD=$KEY_PASSWORD" >> "$GITHUB_ENV"
 
+      - name: Check for calls above our minimum Android version
+        run: gradle :talkback:lintPhoneDebug
+
       - name: Run the keyboard order test
         run: gradle :talkback:testPhoneDebugUnitTest --tests '*KeyboardKeyOrderTest*'
 

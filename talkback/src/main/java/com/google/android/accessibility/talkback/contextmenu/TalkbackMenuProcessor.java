@@ -69,6 +69,8 @@ public class TalkbackMenuProcessor {
   public static final int ORDER_IMAGE_CAPTION = 6;
   private static final int ORDER_NAVIGATION = 7;
   public static final int ORDER_TEXT_FORMATTING = 13;
+  /** TalkBack OV: copy the text of the focused item. */
+  public static final int ORDER_COPY_TEXT = 13;
   private static final int ORDER_LANGUAGES = 14;
   private static final int ORDER_SHOW_HIDE_SCREEN = 20;
   private static final int ORDER_SYSTEM_ACTIONS = 24;
@@ -140,7 +142,7 @@ public class TalkbackMenuProcessor {
 
     // TalkBack OV: copy the text of the item you are on.
     addItemOrSubMenuForCurrentNode(
-        menu, R.id.copy_text_menu, R.string.title_copy_text, ORDER_TEXT_FORMATTING);
+        menu, R.id.copy_text_menu, R.string.title_copy_text, ORDER_COPY_TEXT);
 
     // Read From & Last Phrase Spoken & screen search at context_menu.xml
     addContextMenuXmlMenu(menu);

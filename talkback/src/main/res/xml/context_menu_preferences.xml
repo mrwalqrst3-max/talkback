@@ -246,4 +246,9 @@
         android:key="@string/pref_show_context_menu_where_am_i_setting_key"
         android:title="@string/title_where_am_i"
         android:summary="@string/summary_where_am_i"/>
+    <com.google.android.accessibility.material.preference.AccessibilitySuiteSwitchPreference
+        android:defaultValue="@bool/pref_show_context_menu_screen_contents_default"
+        android:key="@string/pref_show_context_menu_screen_contents_setting_key"
+        android:title="@string/title_screen_contents"
+        android:summary="@string/summary_screen_contents"/>
 </PreferenceScreen>

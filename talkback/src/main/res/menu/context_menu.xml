@@ -10,6 +10,10 @@
       android:orderInCategory="9"
       android:title="@string/shortcut_read_from_current" />
   <item
+      android:id="@+id/screen_contents"
+      android:orderInCategory="9"
+      android:title="@string/title_screen_contents" />
+  <item
       android:id="@+id/read_screen"
       android:orderInCategory="10"
       android:title="@string/title_read_screen" />

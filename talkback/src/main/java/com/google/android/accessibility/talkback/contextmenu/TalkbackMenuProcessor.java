@@ -180,6 +180,9 @@ public class TalkbackMenuProcessor {
     setSkipRefocusAndWindowAnnounce(menu, R.id.spell_last_utterance, true);
     setSkipRefocusAndWindowAnnounce(menu, R.id.repeat_last_utterance, true);
     setSkipRefocusAndWindowAnnounce(menu, R.id.copy_last_utterance_to_clipboard, true);
+    // TalkBack OV: the screen contents list, and the whole-screen reading commands.
+    setMenuItemDeferredType(menu, R.id.screen_contents, DeferredType.ACCESSIBILITY_FOCUS_RECEIVED);
+    setSkipRefocusAndWindowAnnounce(menu, R.id.screen_contents, true);
     // TalkBack OV: read screen as text, read item literally, where am I.
     setMenuItemDeferredType(menu, R.id.read_screen, DeferredType.ACCESSIBILITY_FOCUS_RECEIVED);
     setSkipRefocusAndWindowAnnounce(menu, R.id.read_screen, true);
@@ -253,6 +256,13 @@ public class TalkbackMenuProcessor {
             R.string.pref_show_context_menu_find_on_screen_setting_key,
             R.bool.pref_show_context_menu_find_on_screen_default)) {
       menu.removeItem(R.id.screen_search);
+    }
+
+    // TalkBack OV: the screen contents list is removed when the user turns it off.
+    if (!showMenuItem(
+        R.string.pref_show_context_menu_screen_contents_setting_key,
+        R.bool.pref_show_context_menu_screen_contents_default)) {
+      menu.removeItem(R.id.screen_contents);
     }
 
     // TalkBack OV: the whole-screen reading commands and where-am-I are removed when turned off.

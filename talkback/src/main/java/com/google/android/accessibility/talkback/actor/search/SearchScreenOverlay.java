@@ -1391,6 +1391,8 @@ public class SearchScreenOverlay implements SearchObserver {
       case LINK -> linkListChip;
       case CONTROL -> controlListChip;
       case TABLE -> tableListChip;
+      // TalkBack OV: the screen contents list has no chip of its own.
+      case TEXT -> null;
     };
   }
 
@@ -1403,6 +1405,7 @@ public class SearchScreenOverlay implements SearchObserver {
       case LINK -> R.string.screen_search_hint_type_search_links;
       case CONTROL -> R.string.screen_search_hint_type_search_controls;
       case TABLE -> R.string.screen_search_hint_type_search_tables;
+      case TEXT -> R.string.screen_search_hint_type_search_screen_contents;
     };
   }
 }

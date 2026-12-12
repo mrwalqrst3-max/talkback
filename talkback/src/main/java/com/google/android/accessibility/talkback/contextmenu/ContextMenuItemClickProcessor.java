@@ -86,7 +86,8 @@ public class ContextMenuItemClickProcessor {
     }
     final int itemId = menuItem.getItemId();
 
-    return (itemId == R.id.read_screen)
+    return (itemId == R.id.screen_contents)
+        || (itemId == R.id.read_screen)
         || (itemId == R.id.read_screen_literal)
         || (itemId == R.id.where_am_i)
         || (itemId == R.id.read_from_top)
@@ -119,7 +120,10 @@ public class ContextMenuItemClickProcessor {
     EventId eventId = EVENT_ID_UNTRACKED; // Currently not tracking performance for menu events.
 
     final int itemId = menuItem.getItemId();
-    if (itemId == R.id.read_screen) {
+    if (itemId == R.id.screen_contents) {
+      pipeline.returnFeedback(
+          eventId, Feedback.universalSearch(Feedback.UniversalSearch.Action.SHOW_SCREEN_CONTENTS));
+    } else if (itemId == R.id.read_screen) {
       pipeline.returnFeedback(eventId, Feedback.readScreen(Feedback.ReadScreen.Action.READ));
     } else if (itemId == R.id.read_screen_literal) {
       pipeline.returnFeedback(

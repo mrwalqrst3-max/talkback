@@ -428,6 +428,9 @@ class Actors {
                 voiceRecognition.checkDialog(), voiceRecognition.nodeMenuShortcut());
         case STOP_LISTENING -> voiceCommandActor.stopListening();
         case SHOW_COMMAND_LIST -> voiceCommandActor.showCommandsHelpPage();
+        case SHOW_SCREEN_CONTENTS ->
+            universalSearchActor.showVariousList(
+                eventId, SearchScreenNodeStrategy.ListType.TEXT);
       }
     }
 

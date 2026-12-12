@@ -60,6 +60,8 @@ public final class SearchScreenNodeStrategy {
     LINK,
     CONTROL,
     TABLE,
+    // TalkBack OV: every item on the screen that has something to read, of any kind.
+    TEXT,
   }
 
   /**
@@ -160,6 +162,9 @@ public final class SearchScreenNodeStrategy {
       }
       case CONTROL -> {
         return AccessibilityNodeInfoUtils.FILTER_CONTROL.accept(nodeCompat);
+      }
+      case TEXT -> {
+        return !android.text.TextUtils.isEmpty(AccessibilityNodeInfoUtils.getNodeText(nodeCompat));
       }
       default -> {
         return false;

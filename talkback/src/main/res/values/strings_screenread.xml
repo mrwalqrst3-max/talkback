@@ -19,4 +19,8 @@
     <string name="summary_read_screen">Read everything on the screen as one continuous text, with a short pause between items.</string>
     <string name="summary_read_screen_literal">Read the focused item exactly as written, one character at a time, with no pronunciation changes.</string>
     <string name="summary_where_am_i">Say the focused item\'s place in the reading order, then the part of the screen it is in</string>
+    <string name="pref_show_context_menu_screen_contents_setting_key" translatable="false">pref_screen_contents_menu_setting_key</string>
+    <string name="title_screen_contents">Screen contents</string>
+    <string name="summary_screen_contents">List everything on the screen so you can go straight to one item</string>
+    <string name="screen_search_hint_type_search_screen_contents">Search screen contents</string>
 </resources>

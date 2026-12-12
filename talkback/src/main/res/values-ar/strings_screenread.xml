@@ -15,4 +15,7 @@
     <string name="summary_read_screen">‏قراءة كل ما في الشاشة كنص واحد متصل، مع وقفة قصيرة بين العناصر.</string>
     <string name="summary_read_screen_literal">‏قراءة العنصر الذي عليه التركيز كما هو، حرفًا حرفًا، بلا تغيير في النطق.</string>
     <string name="summary_where_am_i">قل موضع العنصر المحدد في ترتيب القراءة، ثم جزء الشاشة الذي هو فيه</string>
+    <string name="title_screen_contents">محتويات الشاشة</string>
+    <string name="summary_screen_contents">عرض كل عنصر على الشاشة في قائمة للانتقال إليه مباشرة</string>
+    <string name="screen_search_hint_type_search_screen_contents">البحث في محتويات الشاشة</string>
 </resources>

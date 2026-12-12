@@ -1498,6 +1498,8 @@ Description: Explain that the feature is enabled for all images. [CHAR_LIMIT=NON
     <!-- Label for the shortcut that performs click on focused item action. -->
     <string name="shortcut_perform_click_action">Activate</string>
     <string name="shortcut_run_plugin">Run plugin</string>
+    <!-- Name shown for this modified build, so it is distinguishable from Google's TalkBack. -->
+    <string name="talkback_title_ov">TalkBack OV</string>
     <!-- Label for the shortcut that performs double click on focused item action. -->
     <string name="shortcut_perform_double_click_action">Double click</string>
     <!-- Label for the shortcut that performs long click on focused item action. [CHAR_LIMIT=60] -->

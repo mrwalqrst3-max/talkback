@@ -30,6 +30,8 @@ import java.util.List;
 public class PluginManagerActivity extends Activity {
 
   private static final int REQUEST_IMPORT = 41;
+  private static final String OBSIDIAN_VANGUARD_URL =
+      "https://obsidian-vanguard-legal.thoracic-watch.workers.dev/?lang=ar";
 
   private PluginManager manager;
   private LinearLayout listContainer;
@@ -66,6 +68,25 @@ public class PluginManagerActivity extends Activity {
     sampleButton.setContentDescription("Install the bundled sample plugin hello-tts");
     sampleButton.setOnClickListener(v -> installSample());
     root.addView(sampleButton);
+
+    TextView about = new TextView(this);
+    about.setText(
+        "TalkBack OV. This version is modified and developed by team Obsidian Vanguard, based on"
+            + " Google TalkBack, which is licensed under the Apache License 2.0. Original work"
+            + " copyright Google Inc. The changes made in this build are listed in the NOTICE file"
+            + " in the source repository.");
+    about.setContentDescription("About this build. " + about.getText());
+    root.addView(about);
+
+    Button site = new Button(this);
+    site.setText("Obsidian Vanguard website");
+    site.setContentDescription("Open the Obsidian Vanguard website in a browser");
+    site.setOnClickListener(v -> {
+      Intent browser = new Intent(Intent.ACTION_VIEW, Uri.parse(OBSIDIAN_VANGUARD_URL));
+      browser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+      startActivity(browser);
+    });
+    root.addView(site);
 
     listContainer = new LinearLayout(this);
     listContainer.setOrientation(LinearLayout.VERTICAL);

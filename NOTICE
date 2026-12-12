@@ -1,0 +1,26 @@
+TalkBack OV
+===========
+
+This product is a modified version of Google TalkBack
+(https://github.com/google/talkback).
+
+Modifications are developed by team Obsidian Vanguard.
+Project site: https://obsidian-vanguard-legal.thoracic-watch.workers.dev/?lang=ar
+
+The original work is Copyright (C) Google Inc. and is licensed under the
+Apache License, Version 2.0 (see LICENSE). The original copyright notices and
+the licence text are kept unchanged.
+
+Summary of changes made in this fork:
+
+- Added a Lua plugin system: an embedded Lua engine (LuaJ), a Jieshuo-compatible
+  "service" facade exposed to plugin scripts, a plugin loader with one Lua state
+  per plugin, a plugin manager screen (import .ppk, list, run, edit, export,
+  enable/disable, delete) and a bundled sample plugin.
+- Added a "Run plugin" gesture shortcut, assignable through TalkBack's own
+  gesture customisation, and plugin event hooks fired on window content changes.
+- Changed the application id to com.obsidianvanguard.talkback and the visible name
+  to "TalkBack OV" so this build installs alongside Google's TalkBack.
+- Added this NOTICE file and an About entry in the plugin manager screen.
+
+No other files were changed in ways that alter the original licence terms.

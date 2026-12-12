@@ -1370,8 +1370,6 @@ public abstract class Feedback {
     }
   }
 
-  /** Inner data-structure for continuous-reading feedback. */
-  @AutoValue
   /** Inner data-structure for the whole-screen reading commands. */
   @AutoValue
   public abstract static class ReadScreen {
@@ -1391,6 +1389,8 @@ public abstract class Feedback {
     public abstract ReadScreen.Action action();
   }
 
+  /** Inner data-structure for continuous-reading feedback. */
+  @AutoValue
   public abstract static class ContinuousRead {
     /** Types of exclusive continuous-reading actions. */
     public enum Action {

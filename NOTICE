@@ -24,3 +24,15 @@ Summary of changes made in this fork:
 - Added this NOTICE file and an About entry in the plugin manager screen.
 
 No other files were changed in ways that alter the original licence terms.
+
+--------------------------------------------------------------------------------
+Earcons
+
+The interface sounds used for focus, clicks, scrolling, boundaries, menus, completion,
+long press, typing and errors are taken from "Interface Sounds" version 1.0 by Kenney
+(www.kenney.nl), released under the Creative Commons Zero (CC0) licence:
+http://creativecommons.org/publicdomain/zero/1.0/
+Downloaded from https://opengameart.org/content/interface-sounds (kenney_interfaceSounds.zip).
+The files were converted to 44.1 kHz mono Ogg Vorbis, silence-trimmed and loudness-matched
+for use in this app. The set as used: tick_002, select_001, scroll_002, maximize_004,
+minimize_004, open_002, tick_004, confirmation_002, drop_001, click_004, error_004.

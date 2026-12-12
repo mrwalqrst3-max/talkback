@@ -43,6 +43,11 @@ public final class KeyboardFocusContainment {
 
   private static @Nullable AccessibilityNodeInfo lastKey;
   private static long lastKeyAt;
+  /**
+   * The window the focus was in the last time it was outside a keyboard: the app he was typing
+   * into. A text field in any other window means he opened something, and we leave it alone.
+   */
+  private static int typingWindowId = -1;
 
   private KeyboardFocusContainment() {}
 
@@ -71,6 +76,7 @@ public final class KeyboardFocusContainment {
   public static void forget() {
     lastKey = null;
     lastKeyAt = 0;
+    typingWindowId = -1;
   }
 
   /**
@@ -99,9 +105,19 @@ public final class KeyboardFocusContainment {
                 && sourceWindow.getType() == AccessibilityWindowInfo.TYPE_INPUT_METHOD,
             /* keyboardOnScreen= */ service != null && isKeyboardVisible(service),
             /* sourceEditable= */ source != null && source.isEditable(),
+            /* sourceInOurOwnApp= */ source != null
+                && service != null
+                && samePackage(source, service),
+            /* sameWindowAsLastAppFocus= */ sourceWindow != null
+                && sourceWindow.getId() == typingWindowId,
             /* keyRefreshes= */ key != null && key.refresh());
     if (reason == ContainmentDecision.Reason.KEYBOARD_GONE) {
       forget();
+    }
+    if (sourceWindow != null) {
+      // Remembered after the decision, so a field in a window he just opened is compared against
+      // the window he was typing into before it appeared, not against itself.
+      typingWindowId = sourceWindow.getId();
     }
     if (reason != ContainmentDecision.Reason.RESTORE) {
       // Printed into the trace so a keyboard that keeps losing the focus says which gate let it go,
@@ -110,6 +126,12 @@ public final class KeyboardFocusContainment {
       return false;
     }
     return true;
+  }
+
+  /** Whether a node belongs to TalkBack OV itself. */
+  private static boolean samePackage(AccessibilityNodeInfo node, AccessibilityService service) {
+    CharSequence pkg = node.getPackageName();
+    return pkg != null && pkg.toString().contentEquals(service.getPackageName());
   }
 
   /** Puts the accessibility focus back on the key. Returns whether it was done. */

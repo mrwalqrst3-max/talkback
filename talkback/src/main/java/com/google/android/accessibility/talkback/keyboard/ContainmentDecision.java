@@ -45,6 +45,12 @@ public final class ContainmentDecision {
     KEYBOARD_GONE,
     /** The new focus is not a text field, so the user is navigating the app, not typing. */
     NOT_EDITABLE,
+    /** The field is in our own app, so it is our own surface (screen search, a menu field), not an
+     * app stealing the keyboard. */
+    OWN_APP,
+    /** The field is in a different window from the one he was already typing into, so he opened
+     * something rather than the app taking the focus back. */
+    DIFFERENT_WINDOW,
     /** The recorded key no longer exists, usually because the keyboard redrew itself. */
     KEY_STALE
   }
@@ -63,6 +69,8 @@ public final class ContainmentDecision {
    * @param sourceInKeyboard whether that window is an input-method window
    * @param keyboardOnScreen whether any input-method window is on screen
    * @param sourceEditable whether the source node is a text field
+   * @param sourceInOurOwnApp whether that text field belongs to TalkBack OV itself
+   * @param sameWindowAsLastAppFocus whether it sits in the window he was already typing into
    * @param keyRefreshes whether the recorded key still exists
    */
   public static Reason decide(
@@ -75,6 +83,8 @@ public final class ContainmentDecision {
       boolean sourceInKeyboard,
       boolean keyboardOnScreen,
       boolean sourceEditable,
+      boolean sourceInOurOwnApp,
+      boolean sameWindowAsLastAppFocus,
       boolean keyRefreshes) {
     if (!hasKey) {
       return Reason.NO_KEY;
@@ -99,6 +109,12 @@ public final class ContainmentDecision {
     }
     if (!sourceEditable) {
       return Reason.NOT_EDITABLE;
+    }
+    if (sourceInOurOwnApp) {
+      return Reason.OWN_APP;
+    }
+    if (!sameWindowAsLastAppFocus) {
+      return Reason.DIFFERENT_WINDOW;
     }
     if (!keyRefreshes) {
       return Reason.KEY_STALE;

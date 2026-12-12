@@ -214,6 +214,7 @@ public final class FocusTrace {
     line.append("event=").append(type == AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED
         ? "focused" : "cleared");
     line.append(" window=").append(windowType);
+    line.append(" wid=").append(window == null ? -1 : window.getId());
     line.append(" pkg=").append(pkg);
     if (source != null) {
       CharSequence className = source.getClassName();

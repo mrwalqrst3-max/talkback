@@ -38,6 +38,7 @@ import androidx.annotation.Nullable;
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat;
 import androidx.core.view.accessibility.AccessibilityWindowInfoCompat;
 import com.google.android.accessibility.talkback.ActorState;
+import com.google.android.accessibility.talkback.eventprocessor.EventState;
 import com.google.android.accessibility.talkback.Interpretation;
 import com.google.android.accessibility.talkback.Pipeline;
 import com.google.android.accessibility.talkback.analytics.TalkBackAnalytics;
@@ -74,6 +75,9 @@ public class FocusProcessorForTapAndTouchExploration {
   // finger is still down, after this short dwell, and the delete key repeats while it is held.
   private static final long KEY_DOWN_CLICK_DELAY_MS = 200;
   private static final long DELETE_REPEAT_INTERVAL_MS = 150;
+  // The app often pulls accessibility focus back to its text field once the text changes, so the key
+  // is focused again shortly after the click.
+  private static final long KEY_REFOCUS_DELAY_MS = 120;
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // Member variables
@@ -143,6 +147,10 @@ public class FocusProcessorForTapAndTouchExploration {
   // TalkBack OV: set when the current touch already clicked a keyboard key, so that lifting the
   // finger does not click it a second time.
   private boolean keyClickedOnTouchDown = false;
+
+  // The key focus is put back twice, and the dropped input-focus event is released on the second
+  // pass, so a flag that was never used cannot swallow a later, real focus event.
+  private int keyRefocusStage = 0;
 
   private long touchInteractionStartTime;
   private final TalkBackAnalytics analytics;
@@ -246,6 +254,7 @@ public class FocusProcessorForTapAndTouchExploration {
     // TalkBack OV: a new key under the finger replaces any pending key click or delete repeat.
     postDelayHandler.cancelKeyDownClick();
     postDelayHandler.cancelDeleteRepeat();
+    postDelayHandler.cancelKeyRefocus();
     keyClickedOnTouchDown = false;
     if (isEnableLiftToType() && isImeKey(touchedFocusableNode)) {
       postDelayHandler.keyDownClickAfterDelay(KEY_DOWN_CLICK_DELAY_MS);
@@ -483,11 +492,34 @@ public class FocusProcessorForTapAndTouchExploration {
     if (!node.isAccessibilityFocused()) {
       node.performAction(AccessibilityNodeInfoCompat.ACTION_ACCESSIBILITY_FOCUS);
     }
+    // The keyboard's click makes the app take input focus back, and TalkBack would follow it out of
+    // the keyboard; drop that one focus event.
+    EventState.getInstance().setFlag(EventState.EVENT_SKIP_FOCUS_SYNC_FROM_VIEW_FOCUSED);
     interpretationReceiver.input(
         EVENT_ID_UNTRACKED, /* event= */ null, Interpretation.Touch.create(LIFT, node));
     keyClickedOnTouchDown = true;
+    keyRefocusStage = 0;
+    postDelayHandler.keyRefocusAfterDelay(KEY_REFOCUS_DELAY_MS);
     if (isDeleteKey(node)) {
       postDelayHandler.deleteRepeatAfterDelay(DELETE_REPEAT_INTERVAL_MS);
+    }
+  }
+
+  /**
+   * TalkBack OV: puts accessibility focus back on the key after the click, because the app's text
+   * change pulls it out of the keyboard. It does nothing if the key is gone or already focused.
+   */
+  private void keepFocusOnKey() {
+    if (keyRefocusStage == 0) {
+      keyRefocusStage = 1;
+      postDelayHandler.keyRefocusAfterDelay(KEY_REFOCUS_DELAY_MS * 3);
+    } else {
+      keyRefocusStage = 0;
+      EventState.getInstance().clearFlag(EventState.EVENT_SKIP_FOCUS_SYNC_FROM_VIEW_FOCUSED);
+    }
+    AccessibilityNodeInfoCompat node = lastFocusableNodeBeingTouched;
+    if (isImeKey(node) && node.refresh() && !node.isAccessibilityFocused()) {
+      node.performAction(AccessibilityNodeInfoCompat.ACTION_ACCESSIBILITY_FOCUS);
     }
   }
 
@@ -509,6 +541,7 @@ public class FocusProcessorForTapAndTouchExploration {
     private static final int MSG_LONG_CLICK_LAST_NODE = 2;
     private static final int MSG_KEY_DOWN_CLICK = 3;
     private static final int MSG_DELETE_REPEAT = 4;
+    private static final int MSG_KEY_REFOCUS = 5;
 
     private long longPressDelayMs;
 
@@ -537,6 +570,7 @@ public class FocusProcessorForTapAndTouchExploration {
         }
         case MSG_KEY_DOWN_CLICK -> parent.clickKeyOnTouchDown();
         case MSG_DELETE_REPEAT -> parent.repeatDeleteKey();
+        case MSG_KEY_REFOCUS -> parent.keepFocusOnKey();
         default -> {}
       }
     }
@@ -562,6 +596,15 @@ public class FocusProcessorForTapAndTouchExploration {
 
     private void cancelDeleteRepeat() {
       removeMessages(MSG_DELETE_REPEAT);
+    }
+
+    private void keyRefocusAfterDelay(long delayMs) {
+      removeMessages(MSG_KEY_REFOCUS);
+      sendEmptyMessageDelayed(MSG_KEY_REFOCUS, delayMs);
+    }
+
+    private void cancelKeyRefocus() {
+      removeMessages(MSG_KEY_REFOCUS);
     }
 
     private void cancelLongPress() {

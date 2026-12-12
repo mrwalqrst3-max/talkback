@@ -42,6 +42,9 @@ public final class KeyboardSwipeInterceptor {
   /** How long the remembered key stays usable. */
   private static final long MEMORY_MS = 5000;
 
+  /** Height of one row bucket when the keys are put into reading order. */
+  private static final int ROW_BUCKET_PX = 12;
+
   /** A keyboard is one window; a custom one can hold a lot of nodes. */
   private static final int MAX_KEYS = 200;
 
@@ -93,9 +96,8 @@ public final class KeyboardSwipeInterceptor {
     if (service == null || !isEnabled(service)) {
       return false;
     }
-    if (lastKeyBounds == null || SystemClock.uptimeMillis() - lastKeyAt > MEMORY_MS) {
-      return false;
-    }
+    boolean memoryFresh =
+        lastKeyBounds != null && SystemClock.uptimeMillis() - lastKeyAt <= MEMORY_MS;
     AccessibilityWindowInfo keyboard = null;
     for (AccessibilityWindowInfo window : service.getWindows()) {
       if (window != null && window.getType() == AccessibilityWindowInfo.TYPE_INPUT_METHOD) {
@@ -111,11 +113,15 @@ public final class KeyboardSwipeInterceptor {
     if (root == null) {
       return false;
     }
-    // Only take the swipe when the focus is in the keyboard now, or he has just been typing in it.
+    // Take the swipe when the focus is in the keyboard now, or he has just been typing in it.
     // Otherwise a keyboard that happens to be open would swallow the swipes that move through the
     // app behind it.
-    boolean focusInKeyboard =
-        root.findFocus(AccessibilityNodeInfo.FOCUS_ACCESSIBILITY) != null;
+    AccessibilityNodeInfo focusedInKeyboard =
+        root.findFocus(AccessibilityNodeInfo.FOCUS_ACCESSIBILITY);
+    boolean focusInKeyboard = focusedInKeyboard != null;
+    if (!focusInKeyboard && !memoryFresh) {
+      return false;
+    }
     if (!focusInKeyboard && SystemClock.uptimeMillis() - lastKeyAt > 2000) {
       return false;
     }
@@ -128,15 +134,29 @@ public final class KeyboardSwipeInterceptor {
     if (keys.isEmpty()) {
       return false;
     }
-    int remembered = indexOfRemembered(keys);
-    if (remembered < 0) {
-      return false;
+    // Reading order first, so a keyboard whose tree order is not its visual order still moves the
+    // way the keys look.
+    sortIntoReadingOrder(keys);
+    int base = indexOfRemembered(keys);
+    if (base < 0 && focusedInKeyboard != null) {
+      base = indexOfBounds(keys, focusedInKeyboard);
     }
-    int targetIndex = forward ? remembered + 1 : remembered - 1;
-    if (targetIndex < 0) {
-      targetIndex = keys.size() - 1;
-    } else if (targetIndex >= keys.size()) {
-      targetIndex = 0;
+    int targetIndex;
+    if (base < 0) {
+      // Nothing to start from: the next swipe starts at the beginning or the end of the keyboard.
+      targetIndex = forward ? 0 : keys.size() - 1;
+    } else {
+      targetIndex = forward ? base + 1 : base - 1;
+    }
+    if (targetIndex < 0 || targetIndex >= keys.size()) {
+      if (focusInKeyboard) {
+        // He has swiped past the end of the keyboard himself. Let the normal navigation take it, so
+        // he can always leave the keyboard and reach the app behind it.
+        return false;
+      }
+      // Otherwise the focus was pulled out of the keyboard by the app, and he is still typing: stay
+      // in the keyboard and start again from the other end.
+      targetIndex = targetIndex < 0 ? keys.size() - 1 : 0;
     }
     AccessibilityNodeInfo target = keys.get(targetIndex);
     FocusTrace.setCaller("swipeIntercept", forward ? "next key" : "previous key");
@@ -185,6 +205,44 @@ public final class KeyboardSwipeInterceptor {
     for (int i = 0; i < node.getChildCount() && out.size() < MAX_KEYS; i++) {
       collectFocusable(node.getChild(i), out, depth + 1);
     }
+  }
+
+  /** The index of the key that has the given bounds, or -1. */
+  private static int indexOfBounds(List<AccessibilityNodeInfo> keys, AccessibilityNodeInfo wanted) {
+    Rect wantedBounds = new Rect();
+    wanted.getBoundsInScreen(wantedBounds);
+    if (wantedBounds.isEmpty()) {
+      return -1;
+    }
+    Rect bounds = new Rect();
+    for (int i = 0; i < keys.size(); i++) {
+      keys.get(i).getBoundsInScreen(bounds);
+      if (bounds.equals(wantedBounds)) {
+        return i;
+      }
+    }
+    return -1;
+  }
+
+  /**
+   * Orders the keys the way they read: by row from the top, then left to right inside a row. Rows
+   * are bucketed by vertical centre, so a key that sits a little higher than its neighbours on the
+   * same row does not jump to the row above.
+   */
+  private static void sortIntoReadingOrder(List<AccessibilityNodeInfo> keys) {
+    keys.sort(
+        (left, right) -> {
+          Rect a = new Rect();
+          Rect b = new Rect();
+          left.getBoundsInScreen(a);
+          right.getBoundsInScreen(b);
+          int rowA = (a.top + a.bottom) / 2 / ROW_BUCKET_PX;
+          int rowB = (b.top + b.bottom) / 2 / ROW_BUCKET_PX;
+          if (rowA != rowB) {
+            return Integer.compare(rowA, rowB);
+          }
+          return Integer.compare(a.left, b.left);
+        });
   }
 
   private static int indexOfRemembered(List<AccessibilityNodeInfo> keys) {

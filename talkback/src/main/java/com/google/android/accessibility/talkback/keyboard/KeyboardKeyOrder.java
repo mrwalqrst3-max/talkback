@@ -18,6 +18,7 @@ package com.google.android.accessibility.talkback.keyboard;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import org.checkerframework.checker.nullness.qual.Nullable;
 import java.util.List;
 
 /**
@@ -108,5 +109,29 @@ public final class KeyboardKeyOrder {
       return 0;
     }
     return target;
+  }
+
+  /**
+   * Whether a key's view id marks the keyboard's action key: the one that sends, searches, or
+   * inserts a new line.
+   *
+   * <p>Swiping past that key is how the user leaves the keyboard, the same way it works in Google's
+   * TalkBack. Every other edge of the keyboard wraps instead.
+   */
+  public static boolean isImeActionId(@Nullable String viewId) {
+    if (viewId == null) {
+      return false;
+    }
+    String id = viewId.toLowerCase(java.util.Locale.US);
+    return id.contains("ime_action")
+        || id.contains("key_enter")
+        || id.contains("_enter")
+        || id.contains("enter_key")
+        || id.contains("key_done")
+        || id.contains("_done")
+        || id.contains("key_search")
+        || id.contains("key_send")
+        || id.contains("key_return")
+        || id.contains("key_go");
   }
 }

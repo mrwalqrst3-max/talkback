@@ -17,6 +17,8 @@
 package com.google.android.accessibility.talkback.keyboard;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 import java.util.List;
 import org.junit.Test;
@@ -95,5 +97,15 @@ public class KeyboardKeyOrderTest {
   @Test
   public void stepWrapping_withNoKeys_returnsNothing() {
     assertEquals(-1, KeyboardKeyOrder.stepWrapping(0, 0, true));
+  }
+
+  @Test
+  public void isImeActionId_recognisesTheActionKeys() {
+    assertTrue(KeyboardKeyOrder.isImeActionId("com.akshaykadam.pixelboard:id/key_pos_ime_action"));
+    assertTrue(KeyboardKeyOrder.isImeActionId("com.android.inputmethod.latin:id/key_enter"));
+    assertTrue(KeyboardKeyOrder.isImeActionId("com.example:id/key_search"));
+    assertFalse(KeyboardKeyOrder.isImeActionId("com.akshaykadam.pixelboard:id/D01"));
+    assertFalse(KeyboardKeyOrder.isImeActionId("com.akshaykadam.pixelboard:id/key_pos_del"));
+    assertFalse(KeyboardKeyOrder.isImeActionId(null));
   }
 }

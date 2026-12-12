@@ -206,12 +206,38 @@ public final class KeyboardSwipeInterceptor {
     // TalkBack OV: at the end of the keyboard the focus wraps to the other end. It used to hand the
     // swipe back to the normal navigation here, which walked the focus out of the input-method
     // window and that is what closed the keyboard on him mid-typing.
-    int targetIndex = KeyboardKeyOrder.stepWrapping(keys.size(), base, forward);
+    int targetIndex;
+    boolean onActionKey = base >= 0 && KeyboardKeyOrder.isImeActionId(viewIdOf(keys.get(base)));
+    if (onActionKey) {
+      // Past the action key the swipe leaves the keyboard, as it does in Google's TalkBack; every
+      // other edge wraps instead.
+      targetIndex = KeyboardKeyOrder.step(keys.size(), base, forward);
+      if (targetIndex < 0) {
+        FocusTrace.setCaller("swipeIntercept", "leaving the keyboard from the action key");
+        return null;
+      }
+    } else {
+      targetIndex = KeyboardKeyOrder.stepWrapping(keys.size(), base, forward);
+    }
     AccessibilityNodeInfo target = keys.get(targetIndex);
     FocusTrace.setCaller("swipeIntercept", forward ? "next key" : "previous key");
     FocusTrace.logAction("swipeIntercept", forward ? "next key" : "previous key", target);
     rememberKey(target);
     return AccessibilityNodeInfoCompat.wrap(target);
+  }
+
+  /** Whether a node is the keyboard's action key, the one a swipe leaves the keyboard from. */
+  public static boolean isImeActionKey(@Nullable AccessibilityNodeInfoCompat node) {
+    return node != null && KeyboardKeyOrder.isImeActionId(viewIdOf(node.unwrap()));
+  }
+
+  /** The view id of a node, or null. */
+  private static @Nullable String viewIdOf(@Nullable AccessibilityNodeInfo node) {
+    if (node == null) {
+      return null;
+    }
+    CharSequence id = node.getViewIdResourceName();
+    return id == null ? null : id.toString();
   }
 
   /**

@@ -601,6 +601,11 @@ public class FocusProcessorForLogicalNavigation {
               strategy, root, direction, AccessibilityNodeInfoUtils.FILTER_CLICKABLE);
     }
     if (target == null || target.equals(pivot)) {
+      if (KeyboardSwipeInterceptor.isImeActionKey(pivot)) {
+        // Past the keyboard's action key the swipe leaves the keyboard, the way Google's does.
+        FocusTrace.setCaller("keyboardNav", "leaving the keyboard from the action key");
+        return false;
+      }
       // TalkBack OV: at the edge of the keyboard, wrap to its other end. Returning false here used
       // to hand the swipe to the normal cross-window navigation, which walked the focus out of the
       // input-method window, and leaving that window is what closes the keyboard.

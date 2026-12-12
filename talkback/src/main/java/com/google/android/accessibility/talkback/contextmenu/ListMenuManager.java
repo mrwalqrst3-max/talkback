@@ -120,6 +120,18 @@ public class ListMenuManager implements WindowEventHandler, AccessibilityEventLi
   private ContextMenu contextMenu;
   private @Nullable MenuId menuId;
 
+  // TalkBack OV: the TalkBack menu is built while the user is still listening to the focused item,
+  // so opening it is only showing it. A built menu is used only for the same node, the same menu and
+  // a short age, and it is thrown away as soon as anything moves.
+  private static final long WARM_UP_DELAY_MS = 700;
+  private static final long WARM_UP_MAX_AGE_MS = 5000;
+  private final Handler warmUpHandler = new Handler(Looper.getMainLooper());
+  private final Runnable warmUpRunnable = this::warmUpTalkBackMenu;
+  private @Nullable ContextMenu warmContextMenu;
+  private @Nullable AccessibilityNodeInfoCompat warmContextNode;
+  private @Nullable MenuId warmContextMenuId;
+  private long warmContextMenuTimeMs;
+
   /** Id to identify the menu content. */
   public enum MenuId {
     CONTEXT,
@@ -171,7 +183,14 @@ public class ListMenuManager implements WindowEventHandler, AccessibilityEventLi
     pipeline.returnFeedback(eventId, Feedback.focus(CACHE));
     this.menuId = menuId;
 
-    contextMenu = new ContextMenu(service);
+    clearCurrentNode();
+    currentNode = accessibilityFocusMonitor.getAccessibilityFocus(/* useInputFocusIfEmpty= */ true);
+    // TalkBack OV: use the menu built while the focus settled, when it still fits this item.
+    contextMenu = takeWarmMenu(menuId, currentNode);
+    if (contextMenu == null) {
+      contextMenu = new ContextMenu(service);
+      prepareMenu(contextMenu, menuId);
+    }
     contextMenu.setDefaultListener(
         (item) -> {
           // This check for item == null seems to be redundant, but it is a preventive step for
@@ -200,11 +219,6 @@ public class ListMenuManager implements WindowEventHandler, AccessibilityEventLi
 
           return true;
         });
-    clearCurrentNode();
-    currentNode = accessibilityFocusMonitor.getAccessibilityFocus(/* useInputFocusIfEmpty= */ true);
-
-    prepareMenu(contextMenu, menuId);
-
     if (contextMenu.size() == 0) {
       String text =
           (failureStringResId == INVALID_RES_ID)
@@ -586,6 +600,9 @@ public class ListMenuManager implements WindowEventHandler, AccessibilityEventLi
 
   /** Dismisses all TalkBack menus. */
   public void dismissAll() {
+    // TalkBack OV: a menu that is being dismissed is not a menu that was built ahead of time, so
+    // only the pending build is cancelled here; a finished one is checked before it is reused.
+    warmUpHandler.removeCallbacks(warmUpRunnable);
     dismissCurrentDialog();
     clearMenu();
   }
@@ -609,6 +626,66 @@ public class ListMenuManager implements WindowEventHandler, AccessibilityEventLi
         && deferredAction != null) {
       executeDeferredActionByType(DeferredType.ACCESSIBILITY_FOCUS_RECEIVED);
     }
+    if (event.getEventType() == AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED) {
+      // TalkBack OV: once the focus settles on an item, build the TalkBack menu in the background of
+      // the conversation, so the gesture that opens it has nothing left to wait for.
+      warmUpHandler.removeCallbacks(warmUpRunnable);
+      if (menuId == null) {
+        warmUpHandler.postDelayed(warmUpRunnable, WARM_UP_DELAY_MS);
+      }
+    }
+  }
+
+  /** TalkBack OV: builds the TalkBack menu ahead of time. Failure costs the shortcut, not the menu. */
+  private void warmUpTalkBackMenu() {
+    if (contextMenu != null || menuId != null) {
+      return;
+    }
+    try {
+      AccessibilityNodeInfoCompat node =
+          accessibilityFocusMonitor.getAccessibilityFocus(/* useInputFocusIfEmpty= */ true);
+      if (node == null) {
+        return;
+      }
+      // prepareMenu reads the node from this field, exactly as showMenu does before building.
+      clearCurrentNode();
+      currentNode = node;
+      ContextMenu warm = new ContextMenu(service);
+      prepareMenu(warm, MenuId.CONTEXT);
+      if (warm.size() == 0) {
+        return;
+      }
+      warmContextMenu = warm;
+      warmContextNode = node;
+      warmContextMenuId = MenuId.CONTEXT;
+      warmContextMenuTimeMs = SystemClock.uptimeMillis();
+    } catch (RuntimeException e) {
+      warmContextMenu = null;
+      warmContextNode = null;
+      warmContextMenuId = null;
+      LogUtils.w(TAG, "Could not build the TalkBack menu ahead of time: %s", e.getMessage());
+    }
+  }
+
+  /** TalkBack OV: returns the menu built ahead of time, when it still describes the same item. */
+  private @Nullable ContextMenu takeWarmMenu(
+      MenuId requested, @Nullable AccessibilityNodeInfoCompat node) {
+    ContextMenu warm = warmContextMenu;
+    warmContextMenu = null;
+    AccessibilityNodeInfoCompat warmNode = warmContextNode;
+    warmContextNode = null;
+    MenuId warmId = warmContextMenuId;
+    warmContextMenuId = null;
+    if (warm == null || warmId != requested || node == null || warmNode == null) {
+      return null;
+    }
+    if (SystemClock.uptimeMillis() - warmContextMenuTimeMs > WARM_UP_MAX_AGE_MS) {
+      return null;
+    }
+    if (!warmNode.equals(node)) {
+      return null;
+    }
+    return warm;
   }
 
   @Override

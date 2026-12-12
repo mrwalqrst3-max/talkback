@@ -42,7 +42,12 @@ public class PluginManagerActivity extends Activity {
   protected void onCreate(Bundle savedInstanceState) {
     super.onCreate(savedInstanceState);
     manager = new PluginManager(this);
-    PluginRuntime.initialize(this);
+    // TalkBack OV: the screen must open even if the plugin host cannot start on this device.
+    try {
+      PluginRuntime.initialize(this);
+    } catch (RuntimeException | LinkageError e) {
+      android.util.Log.w("PluginManagerActivity", "Plugin runtime did not start: " + e);
+    }
 
     LinearLayout root = new LinearLayout(this);
     root.setOrientation(LinearLayout.VERTICAL);

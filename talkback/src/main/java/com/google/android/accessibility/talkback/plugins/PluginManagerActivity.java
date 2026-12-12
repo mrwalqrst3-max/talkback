@@ -123,10 +123,12 @@ public class PluginManagerActivity extends Activity {
   }
 
   private void showOptions(PluginInfo plugin) {
+    String assigned = PluginGestures.assigned(this);
     String[] items =
         new String[] {
           plugin.enabled ? "Disable" : "Enable",
           "Edit main.lua",
+          "Use for the Run plugin gesture" + (plugin.name.equals(assigned) ? " (current)" : ""),
           "Export .ppk",
           "Delete"
         };
@@ -145,6 +147,10 @@ public class PluginManagerActivity extends Activity {
               startActivity(edit);
               break;
             case 2:
+              PluginGestures.assign(this, plugin.name);
+              toast(plugin.name + " now runs from the Run plugin gesture");
+              break;
+            case 3:
               exportPlugin(plugin);
               break;
             default:

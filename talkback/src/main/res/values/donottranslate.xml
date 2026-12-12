@@ -993,6 +993,7 @@
   <string name="shortcut_value_unassigned">UNASSIGNED</string>
   <string name="shortcut_value_previous">PREVIOUS</string>
   <string name="shortcut_value_next">NEXT</string>
+  <string name="shortcut_value_run_plugin">RUN_PLUGIN</string>
   <string name="shortcut_value_back">BACK</string>
   <string name="shortcut_value_first_in_screen">FIRST_IN_SCREEN</string>
   <string name="shortcut_value_summary">SUMMARY</string>

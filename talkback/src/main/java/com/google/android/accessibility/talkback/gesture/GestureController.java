@@ -260,6 +260,10 @@ public class GestureController {
               gestureShortcutMapping.switchGestureSet(/* isNext= */ true)));
     } else if (action.equals(service.getString(R.string.shortcut_value_split_typing))) {
       accessibilityFocusInterpreter.performSplitTap(EVENT_ID_UNTRACKED);
+    } else if (action.equals(service.getString(R.string.shortcut_value_run_plugin))) {
+      result =
+          com.google.android.accessibility.talkback.plugins.PluginGestures.runAssignedPlugin(
+              service);
     } else if (action.equals(service.getString(R.string.shortcut_value_unassigned))) {
       // Do Nothing
     } else if (action.equals(service.getString(R.string.shortcut_value_previous))) {

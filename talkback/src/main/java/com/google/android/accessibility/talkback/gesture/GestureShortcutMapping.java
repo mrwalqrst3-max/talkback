@@ -545,7 +545,8 @@ public class GestureShortcutMapping implements GestureShortcutProvider {
     CONTROL_TEXT_FORMATTING(
         R.string.shortcut_value_control_text_formatting, R.string.title_switch_text_formatting),
     DESCRIBE_TEXT_FORMATTING(
-        R.string.shortcut_value_describe_text_formatting, R.string.title_text_formatting_menu);
+        R.string.shortcut_value_describe_text_formatting, R.string.title_text_formatting_menu),
+    RUN_PLUGIN(R.string.shortcut_value_run_plugin, R.string.shortcut_run_plugin);
 
     @StringRes final int actionKeyResId;
     @StringRes final int actionNameResId;

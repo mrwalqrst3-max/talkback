@@ -76,4 +76,24 @@ public class KeyboardKeyOrderTest {
     assertEquals(0, KeyboardKeyOrder.step(6, -1, /* forward= */ true));
     assertEquals(5, KeyboardKeyOrder.step(6, -1, /* forward= */ false));
   }
+  @Test
+  public void stepWrapping_pastTheLastKey_comesBackToTheFirst() {
+    assertEquals(0, KeyboardKeyOrder.stepWrapping(6, 5, /* forward= */ true));
+  }
+
+  @Test
+  public void stepWrapping_beforeTheFirstKey_goesToTheLast() {
+    assertEquals(5, KeyboardKeyOrder.stepWrapping(6, 0, /* forward= */ false));
+  }
+
+  @Test
+  public void stepWrapping_inTheMiddle_stepsOnce() {
+    assertEquals(3, KeyboardKeyOrder.stepWrapping(6, 2, true));
+    assertEquals(1, KeyboardKeyOrder.stepWrapping(6, 2, false));
+  }
+
+  @Test
+  public void stepWrapping_withNoKeys_returnsNothing() {
+    assertEquals(-1, KeyboardKeyOrder.stepWrapping(0, 0, true));
+  }
 }

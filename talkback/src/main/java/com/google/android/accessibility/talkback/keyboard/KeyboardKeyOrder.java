@@ -81,4 +81,32 @@ public final class KeyboardKeyOrder {
     }
     return target;
   }
+
+  /**
+   * The index a swipe lands on, wrapping at the ends of the keyboard.
+   *
+   * <p>Used while the focus is inside a keyboard: a swipe at the edge must stay in the keyboard,
+   * because walking out of the input-method window is what closes it.
+   *
+   * @param size how many keys there are
+   * @param from the index of the key the swipe starts from, or -1 when nothing is focused yet
+   * @param forward true for the next key, false for the previous one
+   * @return the index to focus, or -1 when there are no keys
+   */
+  public static int stepWrapping(int size, int from, boolean forward) {
+    if (size <= 0) {
+      return -1;
+    }
+    if (from < 0) {
+      return forward ? 0 : size - 1;
+    }
+    int target = forward ? from + 1 : from - 1;
+    if (target < 0) {
+      return size - 1;
+    }
+    if (target >= size) {
+      return 0;
+    }
+    return target;
+  }
 }

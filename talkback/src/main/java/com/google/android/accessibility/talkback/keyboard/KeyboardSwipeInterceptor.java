@@ -203,22 +203,49 @@ public final class KeyboardSwipeInterceptor {
     if (base < 0 && focusedInKeyboard != null) {
       base = indexOfBounds(keys, focusedInKeyboard);
     }
-    int targetIndex = KeyboardKeyOrder.step(keys.size(), base, forward);
-    if (targetIndex < 0) {
-      if (focusInKeyboard) {
-        // He has swiped past the end of the keyboard himself. Let the normal navigation take it, so
-        // he can always leave the keyboard and reach the app behind it.
-        return null;
-      }
-      // Otherwise the focus was pulled out of the keyboard by the app, and he is still typing: stay
-      // in the keyboard and start again from the other end.
-      targetIndex = forward ? keys.size() - 1 : 0;
-    }
+    // TalkBack OV: at the end of the keyboard the focus wraps to the other end. It used to hand the
+    // swipe back to the normal navigation here, which walked the focus out of the input-method
+    // window and that is what closed the keyboard on him mid-typing.
+    int targetIndex = KeyboardKeyOrder.stepWrapping(keys.size(), base, forward);
     AccessibilityNodeInfo target = keys.get(targetIndex);
     FocusTrace.setCaller("swipeIntercept", forward ? "next key" : "previous key");
     FocusTrace.logAction("swipeIntercept", forward ? "next key" : "previous key", target);
     rememberKey(target);
     return AccessibilityNodeInfoCompat.wrap(target);
+  }
+
+  /**
+   * The first or the last key of the keyboard on screen, in reading order.
+   *
+   * <p>Used to wrap a swipe at the edge of the keyboard back to its other end.
+   *
+   * @param first true for the first key, false for the last one
+   */
+  public static @Nullable AccessibilityNodeInfoCompat keyAtEnd(
+      AccessibilityService service, boolean first) {
+    if (service == null) {
+      return null;
+    }
+    for (AccessibilityWindowInfo window : service.getWindows()) {
+      if (window == null || window.getType() != AccessibilityWindowInfo.TYPE_INPUT_METHOD) {
+        continue;
+      }
+      AccessibilityNodeInfo root = window.getRoot();
+      if (root == null) {
+        return null;
+      }
+      List<AccessibilityNodeInfo> keys = new ArrayList<>();
+      collectKeys(root, keys, 0);
+      if (keys.isEmpty()) {
+        collectFocusable(root, keys, 0);
+      }
+      if (keys.isEmpty()) {
+        return null;
+      }
+      List<Integer> order = KeyboardKeyOrder.order(boundsOf(keys));
+      return AccessibilityNodeInfoCompat.wrap(keys.get(first ? order.get(0) : order.get(order.size() - 1)));
+    }
+    return null;
   }
 
   /** One {left, top, right, bottom} rectangle per key, for the ordering rule. */

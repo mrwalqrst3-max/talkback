@@ -601,7 +601,19 @@ public class FocusProcessorForLogicalNavigation {
               strategy, root, direction, AccessibilityNodeInfoUtils.FILTER_CLICKABLE);
     }
     if (target == null || target.equals(pivot)) {
-      return false;
+      // TalkBack OV: at the edge of the keyboard, wrap to its other end. Returning false here used
+      // to hand the swipe to the normal cross-window navigation, which walked the focus out of the
+      // input-method window, and leaving that window is what closes the keyboard.
+      AccessibilityNodeInfoCompat wrapped =
+          KeyboardSwipeInterceptor.keyAtEnd(
+              service, /* first= */ direction == TraversalStrategy.SEARCH_FOCUS_FORWARD);
+      if (wrapped != null && !wrapped.equals(pivot)) {
+        return setAccessibilityFocusInternal(wrapped, navigationAction, eventId);
+      }
+      // Even a keyboard with a single key keeps the focus: consume the swipe and stay where we are.
+      FocusTrace.setCaller("keyboardNav", "edge of the keyboard, staying on the key");
+      FocusTrace.logNote("keyboardNav", "edge of the keyboard, staying on the key");
+      return true;
     }
     return setAccessibilityFocusInternal(target, navigationAction, eventId);
   }

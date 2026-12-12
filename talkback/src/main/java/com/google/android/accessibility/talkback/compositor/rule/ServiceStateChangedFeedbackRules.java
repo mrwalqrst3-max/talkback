@@ -55,6 +55,10 @@ public final class ServiceStateChangedFeedbackRules {
       Map<Integer, Function<HandleEventOptions, EventFeedback>> eventFeedbackRules,
       Context context) {
 
+    // TalkBack OV: passive trace mode says nothing at all, not even that it started.
+    if (com.google.android.accessibility.talkback.utils.TraceOnlyMode.isOn(context)) {
+      return;
+    }
     eventFeedbackRules.put(
         EVENT_SPOKEN_FEEDBACK_ON,
         (eventOptions) ->

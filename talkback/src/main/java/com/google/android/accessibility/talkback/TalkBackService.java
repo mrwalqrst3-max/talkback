@@ -1032,6 +1032,11 @@ public class TalkBackService extends AccessibilityServiceCompat
     // TalkBack OV: an opt-in structural trace of what moves focus, and the sticky guard that keeps
     // focus in the keyboard right after a key click.
     FocusTrace.logEvent(event);
+    if (com.google.android.accessibility.talkback.utils.TraceOnlyMode.isOn(this)) {
+      // Passive trace: the pipeline is never fed, so nothing is spoken, nothing is clicked and no
+      // event is acted on. He runs Google's TalkBack as the reader while this only listens.
+      return;
+    }
     // TalkBack OV: keep the focus inside a keyboard while he is typing, the way the shipping build
     // behaves. The interceptor below is the fallback for when this is switched off.
     if (KeyboardFocusContainment.isEnabled(this)) {
@@ -2623,6 +2628,11 @@ public class TalkBackService extends AccessibilityServiceCompat
           && getBooleanPref(
               R.string.pref_explore_by_touch_key, R.bool.pref_explore_by_touch_default)) {
         info.flags |= AccessibilityServiceInfo.FLAG_REQUEST_TOUCH_EXPLORATION_MODE;
+      }
+
+      if (com.google.android.accessibility.talkback.utils.TraceOnlyMode.isOn(this)) {
+        // Passive trace takes no gestures: touch exploration belongs to the other screen reader.
+        info.flags &= ~AccessibilityServiceInfo.FLAG_REQUEST_TOUCH_EXPLORATION_MODE;
       }
 
       // Required for the "read current URL" keyboard shortcut. It uses getViewIdResourceName() in

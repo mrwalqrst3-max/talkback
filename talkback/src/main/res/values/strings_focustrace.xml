@@ -15,6 +15,10 @@
     <string name="focus_trace_export_failed">No trace to save yet. Turn on Record focus trace, reproduce the problem, then turn it off and try again.</string>
     <string name="focus_trace_share_missing">No trace yet. Turn on Record focus trace, reproduce the problem, then come back.</string>
     <string name="focus_trace_share_title">Share focus trace</string>
+    <string name="pref_trace_only_key" translatable="false">pref_trace_only</string>
+    <bool name="pref_trace_only_default">false</bool>
+    <string name="title_pref_trace_only">Trace only, stay silent</string>
+    <string name="summary_pref_trace_only">Writes the focus trace and does nothing else: it does not speak, does not act and does not take touches, so another screen reader can do the reading while this one only listens. Turn it off to use TalkBack OV normally.</string>
     <string name="pref_keyboard_focus_containment_key" translatable="false">pref_keyboard_focus_containment</string>
     <bool name="pref_keyboard_focus_containment_default">true</bool>
     <string name="title_pref_keyboard_focus_containment">Keep the focus inside the keyboard</string>

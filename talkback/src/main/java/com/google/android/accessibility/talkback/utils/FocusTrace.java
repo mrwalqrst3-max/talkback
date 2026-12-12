@@ -100,6 +100,8 @@ public final class FocusTrace {
         + BuildConfig.BUILD_NUMBER
         + " version="
         + versionName(context)
+        + " mode="
+        + (TraceOnlyMode.isOn(context) ? "passive" : "active")
         + " containment="
         + switchState(
             context,

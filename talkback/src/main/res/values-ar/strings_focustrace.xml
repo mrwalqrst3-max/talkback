@@ -10,6 +10,8 @@
     <string name="focus_trace_export_failed">لا يوجد تتبع لحفظه بعد. شغّل تسجيل تتبع التركيز، وأعد إنتاج المشكلة، ثم أوقفه وحاول مرة أخرى.</string>
     <string name="focus_trace_share_missing">لا يوجد تتبع بعد. شغّل تسجيل تتبع التركيز، وأعد إنتاج المشكلة، ثم عد إلى هنا.</string>
     <string name="focus_trace_share_title">مشاركة تتبع التركيز</string>
+    <string name="title_pref_trace_only">تسجيل فقط بدون نطق</string>
+    <string name="summary_pref_trace_only">يكتب سجلّ التركيز فقط ولا يفعل شيئًا آخر: لا ينطق، ولا ينفّذ إجراءً، ولا يأخذ اللمسات، فيمكن لقارئ شاشة آخر أن يقرأ بينما هذا يستمع فقط. أوقفه لاستخدام TalkBack OV بشكل طبيعي.</string>
     <string name="title_pref_keyboard_focus_containment">إبقاء التركيز داخل لوحة المفاتيح</string>
     <string name="summary_pref_keyboard_focus_containment">أثناء الكتابة يبقى التركيز على المفتاح بدلًا من الرجوع إلى التطبيق، فتنتقل السحبات مفتاحًا بمفتاح، والنقر المزدوج يكتب المفتاح الذي عليه التركيز. أوقفه للرجوع إلى طريقة قائمة المفاتيح القديمة أدناه.</string>
     <string name="title_pref_keyboard_swipe_intercept">التمرير في لوحة المفاتيح مفتاحًا بمفتاح</string>

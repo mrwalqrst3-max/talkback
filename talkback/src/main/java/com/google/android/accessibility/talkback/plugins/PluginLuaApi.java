@@ -34,10 +34,13 @@ final class PluginLuaApi {
 
   static LuaTable build(final JieshuoServiceFacade facade) {
     final LuaValue javaObject = CoerceJavaToLua.coerce(facade);
-    LuaTable api = new LuaTable();
+    // The calls written here live in impl; api is the table scripts see, and its metatable binds
+    // every call to the facade.
+    final LuaTable impl = new LuaTable();
+    final LuaTable api = new LuaTable();
 
     // Speech: keep the int overload, never speak a resource id as a number.
-    api.set("speak", new VarArgFunction() {
+    impl.set("speak", new VarArgFunction() {
       @Override
       public Varargs invoke(Varargs args) {
         LuaValue first = args.arg(1);
@@ -50,40 +53,40 @@ final class PluginLuaApi {
       }
     });
 
-    api.set("getText", nodeCall(facade, "getText", (f, node) -> f.getText(node)));
-    api.set("getNodeInfoText", nodeCall(facade, "getNodeInfoText", (f, node) -> f.getNodeInfoText(node)));
-    api.set("getRawNodeInfoText",
+    impl.set("getText", nodeCall(facade, "getText", (f, node) -> f.getText(node)));
+    impl.set("getNodeInfoText", nodeCall(facade, "getNodeInfoText", (f, node) -> f.getNodeInfoText(node)));
+    impl.set("getRawNodeInfoText",
         nodeCall(facade, "getRawNodeInfoText", (f, node) -> f.getRawNodeInfoText(node)));
-    api.set("getNodeInfoLabel",
+    impl.set("getNodeInfoLabel",
         nodeCall(facade, "getNodeInfoLabel", (f, node) -> f.getNodeInfoLabel(node)));
-    api.set("getRootNode", nodeCall(facade, "getRootNode", (f, node) -> f.getRootNode(node)));
-    api.set("getRootInActiveWindow",
+    impl.set("getRootNode", nodeCall(facade, "getRootNode", (f, node) -> f.getRootNode(node)));
+    impl.set("getRootInActiveWindow",
         nodeCall(facade, "getRootInActiveWindow", (f, node) -> f.getRootInActiveWindow(node)));
-    api.set("click", nodeCall(facade, "click", (f, node) -> f.click(node)));
-    api.set("toClick", nodeCall(facade, "toClick", (f, node) -> f.toClick(node)));
-    api.set("longClick", nodeCall(facade, "longClick", (f, node) -> f.longClick(node)));
-    api.set("toLongClick", nodeCall(facade, "toLongClick", (f, node) -> f.toLongClick(node)));
-    api.set("accessibilityFocus",
+    impl.set("click", nodeCall(facade, "click", (f, node) -> f.click(node)));
+    impl.set("toClick", nodeCall(facade, "toClick", (f, node) -> f.toClick(node)));
+    impl.set("longClick", nodeCall(facade, "longClick", (f, node) -> f.longClick(node)));
+    impl.set("toLongClick", nodeCall(facade, "toLongClick", (f, node) -> f.toLongClick(node)));
+    impl.set("accessibilityFocus",
         nodeCall(facade, "accessibilityFocus", (f, node) -> f.accessibilityFocus(node)));
-    api.set("setAccessibilityFocus",
+    impl.set("setAccessibilityFocus",
         nodeCall(facade, "setAccessibilityFocus", (f, node) -> f.setAccessibilityFocus(node)));
-    api.set("clearAccessibilityFocus",
+    impl.set("clearAccessibilityFocus",
         nodeCall(facade, "clearAccessibilityFocus", (f, node) -> f.clearAccessibilityFocus(node)));
-    api.set("scrollForward",
+    impl.set("scrollForward",
         nodeCall(facade, "scrollForward", (f, node) -> f.scrollForward(node)));
-    api.set("scrollBackward",
+    impl.set("scrollBackward",
         nodeCall(facade, "scrollBackward", (f, node) -> f.scrollBackward(node)));
-    api.set("isAccessibilityFocusable",
+    impl.set("isAccessibilityFocusable",
         nodeCall(facade, "isAccessibilityFocusable", (f, node) -> f.isAccessibilityFocusable(node)));
-    api.set("isEditable", nodeCall(facade, "isEditable", (f, node) -> f.isEditable(node)));
-    api.set("isEditView", nodeCall(facade, "isEditView", (f, node) -> f.isEditView(node)));
-    api.set("getAppName", nodeCall(facade, "getAppName", (f, node) -> f.getAppName(node)));
-    api.set("getPackageName",
+    impl.set("isEditable", nodeCall(facade, "isEditable", (f, node) -> f.isEditable(node)));
+    impl.set("isEditView", nodeCall(facade, "isEditView", (f, node) -> f.isEditView(node)));
+    impl.set("getAppName", nodeCall(facade, "getAppName", (f, node) -> f.getAppName(node)));
+    impl.set("getPackageName",
         nodeCall(facade, "getPackageName", (f, node) -> f.getPackageName(node)));
-    api.set("getSelectionText",
+    impl.set("getSelectionText",
         nodeCall(facade, "getSelectionText", (f, node) -> f.getSelectionText()));
 
-    api.set("setText", new VarArgFunction() {
+    impl.set("setText", new VarArgFunction() {
       @Override
       public Varargs invoke(Varargs args) {
         AccessibilityNodeInfo node = asNode(args.arg(1), "setText", facade);
@@ -98,7 +101,7 @@ final class PluginLuaApi {
       }
     });
 
-    api.set("insert", new VarArgFunction() {
+    impl.set("insert", new VarArgFunction() {
       @Override
       public Varargs invoke(Varargs args) {
         AccessibilityNodeInfo node = asNode(args.arg(1), "insert", facade);
@@ -107,7 +110,7 @@ final class PluginLuaApi {
       }
     });
 
-    api.set("paste", new VarArgFunction() {
+    impl.set("paste", new VarArgFunction() {
       @Override
       public Varargs invoke(Varargs args) {
         LuaValue first = args.arg(1);
@@ -122,7 +125,7 @@ final class PluginLuaApi {
       }
     });
 
-    api.set("clear", new VarArgFunction() {
+    impl.set("clear", new VarArgFunction() {
       @Override
       public Varargs invoke(Varargs args) {
         AccessibilityNodeInfo node = asNode(args.arg(1), "clear", facade);
@@ -130,7 +133,7 @@ final class PluginLuaApi {
       }
     });
 
-    api.set("press", new VarArgFunction() {
+    impl.set("press", new VarArgFunction() {
       @Override
       public Varargs invoke(Varargs args) {
         AccessibilityNodeInfo node = asNode(args.arg(1), "press", facade);
@@ -142,7 +145,7 @@ final class PluginLuaApi {
       }
     });
 
-    api.set("plugin", new VarArgFunction() {
+    impl.set("plugin", new VarArgFunction() {
       @Override
       public Varargs invoke(Varargs args) {
         String name = args.arg(1).optjstring("");
@@ -152,7 +155,7 @@ final class PluginLuaApi {
       }
     });
 
-    api.set("doFile", new VarArgFunction() {
+    impl.set("doFile", new VarArgFunction() {
       @Override
       public Varargs invoke(Varargs args) {
         String path = args.arg(1).optjstring("");
@@ -162,7 +165,7 @@ final class PluginLuaApi {
       }
     });
 
-    api.set("findFocusView", new VarArgFunction() {
+    impl.set("findFocusView", new VarArgFunction() {
       @Override
       public Varargs invoke(Varargs args) {
         AccessibilityNodeInfo node = facade.findFocusView();
@@ -173,7 +176,7 @@ final class PluginLuaApi {
       }
     });
 
-    api.set("postExecute", new VarArgFunction() {
+    impl.set("postExecute", new VarArgFunction() {
       @Override
       public Varargs invoke(Varargs args) {
         long delay = (long) args.arg(1).optdouble(0);
@@ -184,7 +187,7 @@ final class PluginLuaApi {
       }
     });
 
-    api.set("execute", new VarArgFunction() {
+    impl.set("execute", new VarArgFunction() {
       @Override
       public Varargs invoke(Varargs args) {
         String action = args.arg(1).optjstring("");
@@ -193,7 +196,7 @@ final class PluginLuaApi {
       }
     });
 
-    api.set("getFocusView", new ZeroArgFunction() {
+    impl.set("getFocusView", new ZeroArgFunction() {
       @Override
       public LuaValue call() {
         AccessibilityNodeInfo node = facade.getFocusView();
@@ -201,7 +204,7 @@ final class PluginLuaApi {
       }
     });
 
-    api.set("getAllTextList", new ZeroArgFunction() {
+    impl.set("getAllTextList", new ZeroArgFunction() {
       @Override
       public LuaValue call() {
         LuaTable list = new LuaTable();
@@ -213,7 +216,7 @@ final class PluginLuaApi {
       }
     });
 
-    api.set("findAccessibilityNodeInfoByText", new VarArgFunction() {
+    impl.set("findAccessibilityNodeInfoByText", new VarArgFunction() {
       @Override
       public Varargs invoke(Varargs args) {
         String text = args.arg(1).optjstring("");
@@ -230,16 +233,66 @@ final class PluginLuaApi {
       }
     });
 
-    // Everything not wrapped above still resolves against the Java object.
+    // The table handed to scripts carries no keys of its own: every lookup returns a function
+    // bound to the facade. That is what makes both call styles work, service.method(...) and
+    // service:method(...), for the wrapped calls above and for every remaining facade method.
     LuaTable metatable = new LuaTable();
     metatable.set("__index", new TwoArgFunction() {
       @Override
       public LuaValue call(LuaValue table, LuaValue key) {
-        return javaObject.get(key);
+        LuaValue wrapped = impl.get(key);
+        if (!wrapped.isnil()) {
+          return bindWrapped(wrapped, api, javaObject);
+        }
+        LuaValue raw = javaObject.get(key);
+        if (raw.isfunction()) {
+          return bindJava(raw, api, javaObject);
+        }
+        return raw;
       }
     });
     api.setmetatable(metatable);
     return api;
+  }
+
+  /** Wraps a call written here so that an optional leading self argument is dropped. */
+  private static LuaValue bindWrapped(
+      final LuaValue function, final LuaValue api, final LuaValue javaObject) {
+    return new VarArgFunction() {
+      @Override
+      public Varargs invoke(Varargs args) {
+        return function.invoke(dropSelf(args, api, javaObject));
+      }
+    };
+  }
+
+  /** Wraps a facade method so that the facade is always the instance it is called on. */
+  private static LuaValue bindJava(
+      final LuaValue method, final LuaValue api, final LuaValue javaObject) {
+    return new VarArgFunction() {
+      @Override
+      public Varargs invoke(Varargs args) {
+        Varargs trimmed = dropSelf(args, api, javaObject);
+        LuaValue[] all = new LuaValue[trimmed.narg() + 1];
+        all[0] = javaObject;
+        for (int i = 0; i < trimmed.narg(); i++) {
+          all[i + 1] = trimmed.arg(i + 1);
+        }
+        return method.invoke(LuaValue.varargsOf(all));
+      }
+    };
+  }
+
+  /** Drops a leading self argument, which is the service table or the facade itself. */
+  private static Varargs dropSelf(Varargs args, LuaValue api, LuaValue javaObject) {
+    LuaValue first = args.arg(1);
+    if (first == api) {
+      return args.subargs(2);
+    }
+    if (first.isuserdata() && first.touserdata() instanceof JieshuoServiceFacade) {
+      return args.subargs(2);
+    }
+    return args;
   }
 
   private interface NodeCall {

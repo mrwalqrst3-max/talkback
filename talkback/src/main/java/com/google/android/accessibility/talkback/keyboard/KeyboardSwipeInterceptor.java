@@ -122,6 +122,10 @@ public final class KeyboardSwipeInterceptor {
     List<AccessibilityNodeInfo> keys = new ArrayList<>();
     collectKeys(root, keys, 0);
     if (keys.isEmpty()) {
+      // Some keyboards expose only accessibility focusable nodes rather than clickable ones.
+      collectFocusable(root, keys, 0);
+    }
+    if (keys.isEmpty()) {
       return false;
     }
     int remembered = indexOfRemembered(keys);
@@ -159,9 +163,28 @@ public final class KeyboardSwipeInterceptor {
     }
   }
 
-  /** A key is a clickable, visible node that is not the keyboard container itself. */
+  /**
+   * A key is a clickable, visible node that is not the keyboard container itself. Keys sometimes
+   * carry their label as a child, so a clickable node counts as a key even with children: the walk
+   * stops there instead of descending into it.
+   */
   private static boolean isKey(AccessibilityNodeInfo node) {
-    return node.isVisibleToUser() && node.isClickable() && node.getChildCount() == 0;
+    return node.isVisibleToUser() && node.isClickable();
+  }
+
+  /** Second pass for keyboards whose keys are focusable rather than clickable. */
+  private static void collectFocusable(
+      AccessibilityNodeInfo node, List<AccessibilityNodeInfo> out, int depth) {
+    if (node == null || depth > 8 || out.size() >= MAX_KEYS) {
+      return;
+    }
+    if (node.isVisibleToUser() && node.isAccessibilityFocusable() && node.getChildCount() == 0) {
+      out.add(node);
+      return;
+    }
+    for (int i = 0; i < node.getChildCount() && out.size() < MAX_KEYS; i++) {
+      collectFocusable(node.getChild(i), out, depth + 1);
+    }
   }
 
   private static int indexOfRemembered(List<AccessibilityNodeInfo> keys) {

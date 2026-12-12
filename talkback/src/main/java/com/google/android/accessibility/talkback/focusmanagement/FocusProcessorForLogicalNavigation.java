@@ -225,6 +225,19 @@ public class FocusProcessorForLogicalNavigation {
       LogUtils.w(TAG, "Cannot find pivot node for %s", navigationAction);
       return false;
     }
+    // TalkBack OV: one line per navigation action, so a trace says which action a swipe became and
+    // whether the keyboard was in a position to take it. Without this a missing keyboard line
+    // cannot be told apart from a swipe that never arrived as directional navigation.
+    FocusTrace.logNote(
+        "navAction",
+        "type="
+            + navigationAction.actionType
+            + " dir="
+            + navigationAction.searchDirection
+            + " pivotInKeyboard="
+            + isInKeyboardWindow(pivot)
+            + " keyboardHasFocus="
+            + KeyboardSwipeInterceptor.keyboardHoldsFocus(service));
     return switch (navigationAction.actionType) {
       case NavigationAction.DIRECTIONAL_NAVIGATION ->
           onDirectionalNavigationAction(

@@ -23,6 +23,7 @@ import static com.google.android.accessibility.utils.traversal.TraversalStrategy
 import android.accessibilityservice.AccessibilityService;
 import android.graphics.Rect;
 import android.text.TextUtils;
+import android.view.accessibility.AccessibilityNodeInfo;
 import android.view.accessibility.AccessibilityWindowInfo;
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat;
 import com.google.android.accessibility.talkback.ActorState;
@@ -123,6 +124,27 @@ public class FocusActorForScreenStateChange {
 
   // The candidate window cannot be covered by the current active window; otherwise the focus will
   // jump to the hidden window.
+  /**
+   * TalkBack OV: whether the accessibility focus sits inside a keyboard window right now. The
+   * keyboard's own window root is asked directly, so this does not depend on which window the
+   * service considers active.
+   */
+  private boolean isAccessibilityFocusInKeyboard() {
+    for (AccessibilityWindowInfo window : service.getWindows()) {
+      if (AccessibilityWindowInfoUtils.getType(window) != TYPE_INPUT_METHOD) {
+        continue;
+      }
+      AccessibilityNodeInfo root = window.getRoot();
+      if (root == null) {
+        continue;
+      }
+      if (root.findFocus(AccessibilityNodeInfo.FOCUS_ACCESSIBILITY) != null) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   private boolean isOnTopWindow(
       AccessibilityWindowInfo currentActive, AccessibilityWindowInfo lastWindow) {
     if (currentActive == null) {
@@ -137,6 +159,11 @@ public class FocusActorForScreenStateChange {
 
   /** Restores last focus from {@link AccessibilityFocusActionHistory} to the active window. */
   public boolean restoreLastFocusedNode(ScreenState screenState, EventId eventId) {
+    // TalkBack OV: while the focus is inside a keyboard, a screen state change must not pull it back
+    // to the app behind. That is what made typing leave the keyboard after every key.
+    if (isAccessibilityFocusInKeyboard()) {
+      return false;
+    }
 
     AccessibilityWindowInfo currentActiveWindow = screenState.getActiveWindow();
     AccessibilityFocusActionHistory.Reader history = actorState.getFocusHistory();
@@ -257,6 +284,10 @@ public class FocusActorForScreenStateChange {
    * case that the input-focus is on an EditText.
    */
   public boolean syncAccessibilityFocusAndInputFocus(ScreenState screenState, EventId eventId) {
+    // TalkBack OV: the same rule for the input-focus sync: never pull focus out of a keyboard.
+    if (isAccessibilityFocusInKeyboard()) {
+      return false;
+    }
 
     if (screenState.getActiveWindow() == null) {
       return false;

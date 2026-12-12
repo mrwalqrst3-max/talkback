@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TalkBack OV: the opt-in focus trace used to diagnose focus problems on a device. -->
+<resources>
+    <string name="pref_focus_trace_key" translatable="false">pref_focus_trace_enabled</string>
+    <string name="pref_focus_trace_share_key" translatable="false">pref_focus_trace_share</string>
+    <bool name="pref_focus_trace_default">false</bool>
+    <string name="title_pref_focus_trace">Record focus trace</string>
+    <string name="summary_pref_focus_trace">For diagnosing focus problems. Reproduce the problem in an empty field with dummy letters, then turn this off and share the trace. It records structure only, never text.</string>
+    <string name="title_pref_focus_trace_share">Share focus trace</string>
+    <string name="summary_pref_focus_trace_share">Sends the trace file so it can be read</string>
+    <string name="focus_trace_share_missing">No trace yet. Turn on Record focus trace, reproduce the problem, then come back.</string>
+    <string name="focus_trace_share_title">Share focus trace</string>
+</resources>

@@ -41,6 +41,7 @@ import com.google.android.accessibility.talkback.focusmanagement.record.FocusAct
 import com.google.android.accessibility.talkback.focusmanagement.record.FocusActionRecord;
 import com.google.android.accessibility.talkback.monitor.InputMethodMonitor;
 import com.google.android.accessibility.utils.AccessibilityNodeInfoUtils;
+import com.google.android.accessibility.talkback.utils.FocusTrace;
 import com.google.android.accessibility.utils.AccessibilityWindowInfoUtils;
 import com.google.android.accessibility.utils.Filter;
 import com.google.android.accessibility.utils.FocusFinder;
@@ -162,6 +163,7 @@ public class FocusActorForScreenStateChange {
     // TalkBack OV: while the focus is inside a keyboard, a screen state change must not pull it back
     // to the app behind. That is what made typing leave the keyboard after every key.
     if (isAccessibilityFocusInKeyboard()) {
+      FocusTrace.logNote("focusGuard", "declined: focus is inside the keyboard");
       return false;
     }
 
@@ -286,6 +288,7 @@ public class FocusActorForScreenStateChange {
   public boolean syncAccessibilityFocusAndInputFocus(ScreenState screenState, EventId eventId) {
     // TalkBack OV: the same rule for the input-focus sync: never pull focus out of a keyboard.
     if (isAccessibilityFocusInKeyboard()) {
+      FocusTrace.logNote("focusGuard", "declined: focus is inside the keyboard");
       return false;
     }
 

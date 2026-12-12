@@ -37,6 +37,7 @@ import androidx.preference.Preference.OnPreferenceChangeListener;
 import androidx.preference.TwoStatePreference;
 import com.google.android.accessibility.talkback.R;
 import com.google.android.accessibility.talkback.TalkBackService;
+import com.google.android.accessibility.talkback.utils.FocusTrace;
 import com.google.android.accessibility.talkback.flags.FeatureFlagReader;
 import com.google.android.accessibility.talkback.preference.PreferencesActivityUtils;
 import com.google.android.accessibility.utils.AccessibilityEventUtils;
@@ -106,6 +107,7 @@ public class DeveloperPrefFragment extends TalkbackBaseFragment {
     // Remove preferences for features that are not supported by device.
     checkTelevision();
     initTouchExplorationPreference();
+    initFocusTracePreferences();
 
     final @Nullable Preference prefVersion =
         findPreference(getString(R.string.pref_developer_version_code_key));
@@ -505,6 +507,36 @@ public class DeveloperPrefFragment extends TalkbackBaseFragment {
     // nothing needs to happen.
     LogUtils.d(TAG, "TalkBack active, waiting for EBT request to take effect");
     return false;
+  }
+
+  /** TalkBack OV: starts or stops the focus trace, and shares the file it wrote. */
+  private void initFocusTracePreferences() {
+    Preference prefTrace = findPreference(getString(R.string.pref_focus_trace_key));
+    if (prefTrace != null) {
+      prefTrace.setOnPreferenceChangeListener(
+          (preference, newValue) -> {
+            boolean on = Boolean.TRUE.equals(newValue);
+            FocusTrace.setEnabled(context, on);
+            return true;
+          });
+    }
+    Preference prefShare = findPreference(getString(R.string.pref_focus_trace_share_key));
+    if (prefShare != null) {
+      prefShare.setOnPreferenceClickListener(
+          preference -> {
+            android.content.Intent intent = FocusTrace.shareIntent(context);
+            if (intent == null) {
+              Toast.makeText(
+                      context, R.string.focus_trace_share_missing, Toast.LENGTH_LONG)
+                  .show();
+            } else {
+              context.startActivity(
+                  android.content.Intent.createChooser(
+                      intent, context.getString(R.string.focus_trace_share_title)));
+            }
+            return true;
+          });
+    }
   }
 
   private static boolean isTouchExplorationEnabled(ContentResolver resolver) {

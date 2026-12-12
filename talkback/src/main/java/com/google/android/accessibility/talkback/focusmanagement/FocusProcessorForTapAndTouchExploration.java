@@ -39,6 +39,8 @@ import androidx.core.view.accessibility.AccessibilityNodeInfoCompat;
 import androidx.core.view.accessibility.AccessibilityWindowInfoCompat;
 import com.google.android.accessibility.talkback.ActorState;
 import com.google.android.accessibility.talkback.eventprocessor.EventState;
+import com.google.android.accessibility.talkback.utils.FocusTrace;
+import com.google.android.accessibility.talkback.utils.KeyboardStickyGuard;
 import com.google.android.accessibility.talkback.Interpretation;
 import com.google.android.accessibility.talkback.Pipeline;
 import com.google.android.accessibility.talkback.analytics.TalkBackAnalytics;
@@ -488,6 +490,10 @@ public class FocusProcessorForTapAndTouchExploration {
     if (!isEnableLiftToType() || !isImeKey(node)) {
       return;
     }
+    FocusTrace.setCaller("keyClick", "click the key under the finger");
+    FocusTrace.logAction("keyClick", "focus the key", node.unwrap());
+    // TalkBack OV: for the next second, focus belongs to the keyboard.
+    KeyboardStickyGuard.onKeyClicked(node.unwrap());
     // Keep the focus on the key itself, so a following swipe continues from it inside the keyboard.
     if (!node.isAccessibilityFocused()) {
       node.performAction(AccessibilityNodeInfoCompat.ACTION_ACCESSIBILITY_FOCUS);
@@ -510,6 +516,7 @@ public class FocusProcessorForTapAndTouchExploration {
    * change pulls it out of the keyboard. It does nothing if the key is gone or already focused.
    */
   private void keepFocusOnKey() {
+    FocusTrace.setCaller("keyRefocus", "put focus back on the key");
     if (keyRefocusStage == 0) {
       keyRefocusStage = 1;
       postDelayHandler.keyRefocusAfterDelay(KEY_REFOCUS_DELAY_MS * 3);
@@ -529,6 +536,7 @@ public class FocusProcessorForTapAndTouchExploration {
     if (!isEnableLiftToType() || !isImeKey(node) || !isDeleteKey(node) || !node.refresh()) {
       return;
     }
+    FocusTrace.setCaller("deleteRepeat", "press the delete key again");
     interpretationReceiver.input(
         EVENT_ID_UNTRACKED, /* event= */ null, Interpretation.Touch.create(LIFT, node));
     postDelayHandler.deleteRepeatAfterDelay(DELETE_REPEAT_INTERVAL_MS);

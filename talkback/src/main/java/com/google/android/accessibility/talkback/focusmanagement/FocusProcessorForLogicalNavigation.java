@@ -556,7 +556,9 @@ public class FocusProcessorForLogicalNavigation {
     // redraws its keys on every press, so the pivot TalkBack hands us can be a stale node or the
     // root of the app window, and the branch used to be skipped in exactly that case.
     if (navigationAction.searchDirection != TraversalStrategy.SEARCH_FOCUS_UNKNOWN
-        && (isInKeyboardWindow(pivot) || KeyboardSwipeInterceptor.keyboardHoldsFocus(service))
+        && (isInKeyboardWindow(pivot)
+            || KeyboardSwipeInterceptor.keyboardHoldsFocus(service)
+            || KeyboardSwipeInterceptor.keyboardTyping(service))
         && navigateWithinKeyboard(pivot, navigationAction, eventId)) {
       return true;
     }
@@ -600,6 +602,11 @@ public class FocusProcessorForLogicalNavigation {
     // window, which the only-ours trace shows happening on every other swipe.
     AccessibilityNodeInfoCompat base = KeyboardSwipeInterceptor.focusedKeyCompat(service);
     if (base == null) {
+      // The window's own findFocus does not reach the focused key on every keyboard, so fall back
+      // to the key we recorded ourselves before falling back to the pivot.
+      base = KeyboardSwipeInterceptor.recordedKeyCompat();
+    }
+    if (base == null) {
       base = pivot;
     }
     AccessibilityNodeInfoCompat nextKey = KeyboardSwipeInterceptor.keyAfter(service, base, forward);
@@ -607,8 +614,10 @@ public class FocusProcessorForLogicalNavigation {
       return setAccessibilityFocusInternal(nextKey, navigationAction, eventId);
     }
     if (KeyboardSwipeInterceptor.isImeActionKey(base)) {
-      // Past the action key the swipe leaves the keyboard, the way Google's does.
+      // Past the action key the swipe leaves the keyboard, the way Google's does. The recorded key
+      // is dropped with it, so the next swipes navigate the app instead of being taken back.
       FocusTrace.setCaller("keyboardNav", "leaving the keyboard from the action key");
+      KeyboardFocusContainment.forget();
       return false;
     }
     // No key to go to, and not the way out: hold the focus where it is. A swipe must never walk the

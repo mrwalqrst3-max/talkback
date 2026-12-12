@@ -306,6 +306,40 @@ public final class KeyboardSwipeInterceptor {
     return keyboardFocusReport(service).startsWith("ime=true root=true focus=true");
   }
 
+  /** How long after a key was focused the keyboard still counts as the thing he is typing on. */
+  private static final long TYPING_WINDOW_MS = 5000;
+
+  /**
+   * Whether a swipe belongs to the keyboard, decided from our own record instead of a query.
+   *
+   * <p>An input-method window on screen, and a key he was on that was focused in the last five
+   * seconds and still exists. Five seconds covers the pauses a slow typist takes between keys and
+   * still lets go quickly when he has moved on. The window's own findFocus is unreliable on keyboards that redraw
+   * their keys, so it is used as confirmation in the trace, never as this gate.
+   */
+  public static boolean keyboardTyping(AccessibilityService service) {
+    return hasInputMethodWindow(service) && KeyboardFocusContainment.hasFreshKey(TYPING_WINDOW_MS);
+  }
+
+  /** The key he is on, from our own record, or null. */
+  public static @Nullable AccessibilityNodeInfoCompat recordedKeyCompat() {
+    AccessibilityNodeInfo key = KeyboardFocusContainment.freshKey(TYPING_WINDOW_MS);
+    return key == null ? null : AccessibilityNodeInfoCompat.wrap(key);
+  }
+
+  /** Whether any input-method window is on screen. */
+  private static boolean hasInputMethodWindow(AccessibilityService service) {
+    if (service == null) {
+      return false;
+    }
+    for (AccessibilityWindowInfo window : service.getWindows()) {
+      if (window != null && window.getType() == AccessibilityWindowInfo.TYPE_INPUT_METHOD) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   /**
    * What the keyboard focus query actually found, for the trace.
    *
@@ -315,26 +349,37 @@ public final class KeyboardSwipeInterceptor {
    * keyboard branch look like it was skipped for no reason.
    */
   public static String keyboardFocusReport(AccessibilityService service) {
+    boolean keyAlive = KeyboardFocusContainment.hasFreshKey(TYPING_WINDOW_MS);
     if (service == null) {
-      return "ime=false root=false focus=false clickable=false";
+      return "ime=false root=false focus=false clickable=false imeWindows=0 keyAlive=" + keyAlive;
     }
-    boolean ime = false;
+    int imeWindows = 0;
+    String result = null;
     for (AccessibilityWindowInfo window : service.getWindows()) {
       if (window == null || window.getType() != AccessibilityWindowInfo.TYPE_INPUT_METHOD) {
         continue;
       }
-      ime = true;
+      imeWindows++;
+      if (result != null) {
+        // More than one input-method window: keep counting, the first one is reported.
+        continue;
+      }
       AccessibilityNodeInfo root = window.getRoot();
       if (root == null) {
-        return "ime=true root=false focus=false clickable=false";
+        result = "ime=true root=false focus=false clickable=false";
+        continue;
       }
       AccessibilityNodeInfo focused = root.findFocus(AccessibilityNodeInfo.FOCUS_ACCESSIBILITY);
       if (focused == null) {
-        return "ime=true root=true focus=false clickable=false";
+        result = "ime=true root=true focus=false clickable=false";
+        continue;
       }
-      return "ime=true root=true focus=true clickable=" + focused.isClickable();
+      result = "ime=true root=true focus=true clickable=" + focused.isClickable();
     }
-    return "ime=false root=false focus=false clickable=false";
+    if (result == null) {
+      result = "ime=false root=false focus=false clickable=false";
+    }
+    return result + " imeWindows=" + imeWindows + " keyAlive=" + keyAlive;
   }
 
   /** Whether a node is the keyboard's action key, the one a swipe leaves the keyboard from. */

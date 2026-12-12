@@ -72,6 +72,25 @@ public final class KeyboardFocusContainment {
     lastKeyAt = SystemClock.uptimeMillis();
   }
 
+  /**
+   * The key he is on, if it was focused within the window and still exists.
+   *
+   * <p>This is our own record, not a query: the input-method window's findFocus cannot be trusted
+   * on every keyboard, because the node it would return can have died in a redraw.
+   */
+  public static @Nullable AccessibilityNodeInfo freshKey(long windowMs) {
+    AccessibilityNodeInfo key = lastKey;
+    if (key == null || SystemClock.uptimeMillis() - lastKeyAt > windowMs) {
+      return null;
+    }
+    return key.refresh() ? key : null;
+  }
+
+  /** Whether a key he is on was focused recently and still exists. */
+  public static boolean hasFreshKey(long windowMs) {
+    return freshKey(windowMs) != null;
+  }
+
   /** Forgets the key, for example when the keyboard closes. */
   public static void forget() {
     lastKey = null;

@@ -118,14 +118,11 @@ public class AutoScrollManager {
 
   /** checks if the auto scroll is active. */
   public boolean isActive() {
-    // TalkBack OV: Handler.hasCallbacks needs API 29.
+    // TalkBack OV: Handler.hasCallbacks needs API 29, so the older phones read our own flag.
     if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
-      if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
       return handler.hasCallbacks(runnable);
     }
     return posted;
-    }
-    return scheduled;
   }
 
   /** Increases auto scroll duration. */

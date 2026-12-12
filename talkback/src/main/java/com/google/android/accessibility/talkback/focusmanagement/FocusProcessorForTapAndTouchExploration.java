@@ -403,7 +403,9 @@ public class FocusProcessorForTapAndTouchExploration {
         && (currentTime - touchInteractionStartTime < TAP_TIMEOUT_MS)) {
       // TalkBack OV: after a swipe focused a key, the double tap must activate that key, not the
       // node under the finger or the app behind the keyboard.
-      if (KeyboardSwipeInterceptor.clickFocusedKey(service)) {
+      if (service != null
+          && !com.google.android.accessibility.talkback.keyboard.KeyboardFocusContainment.isEnabled(service)
+          && KeyboardSwipeInterceptor.clickFocusedKey(service)) {
         result = true;
       } else {
         // Perform click for single-tap mode.

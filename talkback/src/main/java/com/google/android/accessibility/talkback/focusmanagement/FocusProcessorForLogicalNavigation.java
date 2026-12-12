@@ -78,6 +78,7 @@ import com.google.android.accessibility.talkback.focusmanagement.interpreter.Scr
 import com.google.android.accessibility.talkback.focusmanagement.interpreter.ScreenStateMonitor;
 import com.google.android.accessibility.talkback.focusmanagement.record.FocusActionInfo;
 import com.google.android.accessibility.talkback.focusmanagement.record.FocusActionRecord;
+import com.google.android.accessibility.talkback.keyboard.KeyboardFocusContainment;
 import com.google.android.accessibility.talkback.keyboard.KeyboardSwipeInterceptor;
 import com.google.android.accessibility.talkback.utils.FocusTrace;
 import com.google.android.accessibility.talkback.utils.LinkUtils;
@@ -518,7 +519,8 @@ public class FocusProcessorForLogicalNavigation {
     // TalkBack OV: inside a keyboard, the next or previous key comes from our own memory of the last
     // key, not from where the app has since put the focus. This runs before the normal traversal
     // and swallows the swipe when it succeeds.
-    if (navigationAction.searchDirection != TraversalStrategy.SEARCH_FOCUS_UNKNOWN) {
+    if (navigationAction.searchDirection != TraversalStrategy.SEARCH_FOCUS_UNKNOWN
+        && !KeyboardFocusContainment.isEnabled(service)) {
       // Which way a spatial swipe means depends on the screen's layout direction, the same
       // conversion the rest of the traversal uses.
       int logicalDirection =

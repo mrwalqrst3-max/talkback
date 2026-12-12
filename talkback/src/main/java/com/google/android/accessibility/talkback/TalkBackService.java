@@ -120,6 +120,7 @@ import com.google.android.accessibility.talkback.actor.NodeActionPerformer;
 import com.google.android.accessibility.talkback.actor.NumberAdjustor;
 import com.google.android.accessibility.talkback.actor.PassThroughModeActor;
 import com.google.android.accessibility.talkback.actor.FavoritesActor;
+import com.google.android.accessibility.talkback.keyboard.KeyboardFocusContainment;
 import com.google.android.accessibility.talkback.utils.FocusTrace;
 import com.google.android.accessibility.talkback.actor.ScreenReadActor;
 import com.google.android.accessibility.talkback.actor.WhereAmIActor;
@@ -1015,12 +1016,35 @@ public class TalkBackService extends AccessibilityServiceCompat
   }
 
   @Override
+  /** TalkBack OV: whether a node lives in a keyboard window. */
+  private boolean isInInputMethodWindow(@Nullable AccessibilityNodeInfo node) {
+    if (node == null) {
+      return false;
+    }
+    android.view.accessibility.AccessibilityWindowInfo window = node.getWindow();
+    return window != null
+        && window.getType() == android.view.accessibility.AccessibilityWindowInfo.TYPE_INPUT_METHOD;
+  }
+
   public void onAccessibilityEvent(AccessibilityEvent event) {
     Performance perf = Performance.getInstance();
     EventId eventId = perf.onEventReceived(event);
     // TalkBack OV: an opt-in structural trace of what moves focus, and the sticky guard that keeps
     // focus in the keyboard right after a key click.
     FocusTrace.logEvent(event);
+    // TalkBack OV: keep the focus inside a keyboard while he is typing, the way the shipping build
+    // behaves. The interceptor below is the fallback for when this is switched off.
+    if (KeyboardFocusContainment.isEnabled(this)) {
+      if (event.getEventType() == AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED) {
+        AccessibilityNodeInfo focusedSource = event.getSource();
+        if (isInInputMethodWindow(focusedSource) && focusedSource != null && focusedSource.isClickable()) {
+          KeyboardFocusContainment.noteKeyFocus(focusedSource);
+        } else if (KeyboardFocusContainment.shouldRestore(event, this)
+            && KeyboardFocusContainment.restore()) {
+          FocusTrace.logNote("containment", "focus put back on the key");
+        }
+      }
+    }
     if (FocusTrace.shouldDumpKeyboard()) {
       // TalkBack OV: the keyboard window's node tree, so we can see whether its keys are nodes.
       FocusTrace.dumpKeyboardTree(this);

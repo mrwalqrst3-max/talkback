@@ -25,18 +25,18 @@ public final class TalkBackPluginHost implements JieshuoServiceFacade.PluginHost
 
   private final Context context;
   private final PluginManager manager;
-  private final TextToSpeech tts;
+  private volatile TextToSpeech tts;
   private volatile boolean ttsReady;
 
   public TalkBackPluginHost(Context context) {
     this.context = context.getApplicationContext();
     this.manager = new PluginManager(this.context);
-    this.tts = new TextToSpeech(this.context, null);
-    this.tts.setOnInitListener(status -> {
+    this.tts = new TextToSpeech(this.context, status -> {
       ttsReady = status == TextToSpeech.SUCCESS;
-      if (ttsReady) {
+      TextToSpeech engine = this.tts;
+      if (ttsReady && engine != null) {
         try {
-          this.tts.setLanguage(Locale.getDefault());
+          engine.setLanguage(Locale.getDefault());
         } catch (RuntimeException e) {
           // Missing voice data for the locale is not fatal.
         }

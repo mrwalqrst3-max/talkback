@@ -51,7 +51,7 @@ public class JieshuoServiceFacade {
   private final Map<String, LuaFunction> eventHooks = new HashMap<>();
   private final SharedPreferences prefs;
   private final ClipboardManager clipboard;
-  private final TextToSpeech tts;
+  private volatile TextToSpeech tts;
 
   private volatile boolean ttsReady;
   private String lastSpokenText = "";
@@ -64,12 +64,12 @@ public class JieshuoServiceFacade {
     this.context = context.getApplicationContext();
     this.prefs = this.context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
     this.clipboard = (ClipboardManager) this.context.getSystemService(Context.CLIPBOARD_SERVICE);
-    this.tts = new TextToSpeech(this.context, null);
-    this.tts.setOnInitListener(status -> {
+    this.tts = new TextToSpeech(this.context, status -> {
       ttsReady = status == TextToSpeech.SUCCESS;
-      if (ttsReady) {
+      TextToSpeech engine = this.tts;
+      if (ttsReady && engine != null) {
         try {
-          this.tts.setLanguage(Locale.getDefault());
+          engine.setLanguage(Locale.getDefault());
         } catch (RuntimeException e) {
           // A missing voice for the locale is not fatal.
         }

@@ -109,6 +109,12 @@ public final class KeyboardFocusContainment {
       forget();
       return false;
     }
+    // Only the app's text field taking the focus is the case we hold the keyboard against. A button,
+    // a list item or a link taking it is him navigating the app, and stealing that back would trap
+    // him in the keyboard.
+    if (!source.isEditable()) {
+      return false;
+    }
     return key.refresh();
   }
 

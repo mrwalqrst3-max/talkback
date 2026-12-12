@@ -14,4 +14,7 @@
     <string name="favorites_removed">حُذفت من المفضلة.</string>
     <string name="favorites_save">حفظ</string>
     <string name="title_favorites">المفضلة</string>
+    <string name="title_add_favorite">أضف إلى المفضلة</string>
+    <string name="summary_add_favorite">ضع نص العنصر المحدد في مقدمة المفضلة</string>
+    <string name="summary_favorites">نصوص حفظتها لتلصقها مرة أخرى؛ نشّط أحدها للصقه</string>
 </resources>

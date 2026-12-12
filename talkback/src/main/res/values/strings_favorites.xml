@@ -19,4 +19,8 @@
     <string name="favorites_removed">Removed from favourites.</string>
     <string name="favorites_save">Save</string>
     <string name="title_favorites">Favourites</string>
+    <string name="title_add_favorite">Add to favourites</string>
+    <string name="summary_add_favorite">Put the focused item\'s text at the top of your favourites</string>
+    <string name="summary_favorites">Texts you saved to paste again; activate one to paste it</string>
+
 </resources>

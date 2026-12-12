@@ -763,7 +763,8 @@ public class GeminiFunctionUtils {
     try {
       String[] languages = locales.split(",");
       for (String language : languages) {
-        String strippedLanguage = language.strip();
+        // TalkBack OV: String.strip() is Java 11 and absent below API 33; trim covers our case.
+        String strippedLanguage = language.trim();
         if (strippedLanguage.charAt(0) == '*') {
           // Wild card to match all languages
           supportLanguages.put(strippedLanguage, true);

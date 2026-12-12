@@ -38,6 +38,8 @@ import com.google.android.accessibility.utils.Performance;
 import com.google.android.accessibility.utils.SharedPreferencesUtils;
 import com.google.android.accessibility.utils.input.TextEventFilter.KeyboardEchoType;
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.Set;
 import java.util.stream.Collectors;
 import org.checkerframework.checker.nullness.qual.Nullable;
@@ -67,8 +69,13 @@ public class TalkBackForBrailleImeImpl implements TalkBackForBrailleIme {
 
   @VisibleForTesting
   static final Set<Setting> VALID_GRANULARITIES =
-      Arrays.stream(ArrayUtils.concat(VALID_CURSOR_GRANULARITIES, VALID_NON_CURSOR_GRANULARITIES))
-          .collect(Collectors.toUnmodifiableSet());
+      // TalkBack OV: Collectors.toUnmodifiableSet is Java 10 and does not exist below API 33, so on
+      // Android 12 the static initialiser threw and took the service down. Plain collections work
+      // on every version we support.
+      Collections.unmodifiableSet(
+          new HashSet<>(
+              Arrays.asList(
+                  ArrayUtils.concat(VALID_CURSOR_GRANULARITIES, VALID_NON_CURSOR_GRANULARITIES))));
 
   /** Provides functionality of private methods. */
   public interface TalkBackPrivateMethodProvider {

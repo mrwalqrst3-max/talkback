@@ -214,10 +214,10 @@ public class WebInterfaceUtils {
 
   private static final ImmutableMap<String, ImmutableList<String>> URL_BAR_IDS =
       ImmutableMap.ofEntries(
-          Map.entry("com.android.chrome", ImmutableList.of("com.android.chrome:id/url_bar")),
-          Map.entry("com.chrome.beta", ImmutableList.of("com.chrome.beta:id/url_bar")),
-          Map.entry("com.chrome.dev", ImmutableList.of("com.chrome.dev:id/url_bar")),
-          Map.entry(
+          new java.util.AbstractMap.SimpleEntry<>("com.android.chrome", ImmutableList.of("com.android.chrome:id/url_bar")),
+          new java.util.AbstractMap.SimpleEntry<>("com.chrome.beta", ImmutableList.of("com.chrome.beta:id/url_bar")),
+          new java.util.AbstractMap.SimpleEntry<>("com.chrome.dev", ImmutableList.of("com.chrome.dev:id/url_bar")),
+          new java.util.AbstractMap.SimpleEntry<>(
               "org.mozilla.firefox",
               ImmutableList.of(
                   "org.mozilla.firefox:id/url",
@@ -225,7 +225,7 @@ public class WebInterfaceUtils {
                   "org.mozilla.firefox:id/url_edit_text",
                   "org.mozilla.firefox:id/mozac_browser_toolbar_url_view",
                   "org.mozilla.firefox:id/mozac_browser_toolbar_edit_url_view")),
-          Map.entry(
+          new java.util.AbstractMap.SimpleEntry<>(
               "org.mozilla.firefox_beta",
               ImmutableList.of(
                   "org.mozilla.firefox_beta:id/url",
@@ -233,15 +233,15 @@ public class WebInterfaceUtils {
                   "org.mozilla.firefox_beta:id/url_edit_text",
                   "org.mozilla.firefox_beta:id/mozac_browser_toolbar_url_view",
                   "org.mozilla.firefox_beta:id/mozac_browser_toolbar_edit_url_view")),
-          Map.entry(
+          new java.util.AbstractMap.SimpleEntry<>(
               "com.sec.android.app.sbrowser",
               ImmutableList.of("com.sec.android.app.sbrowser:id/location_bar_edit_text")),
-          Map.entry("com.android.browser", ImmutableList.of("com.android.browser:id/url")),
-          Map.entry("com.opera.android", ImmutableList.of("com.opera.android:id/url_field")),
-          Map.entry("com.opera.browser", ImmutableList.of("com.opera.browser:id/url_field")),
-          Map.entry(
+          new java.util.AbstractMap.SimpleEntry<>("com.android.browser", ImmutableList.of("com.android.browser:id/url")),
+          new java.util.AbstractMap.SimpleEntry<>("com.opera.android", ImmutableList.of("com.opera.android:id/url_field")),
+          new java.util.AbstractMap.SimpleEntry<>("com.opera.browser", ImmutableList.of("com.opera.browser:id/url_field")),
+          new java.util.AbstractMap.SimpleEntry<>(
               "com.hsv.freeadblockerbrowser", ImmutableList.of("com.opera.browser:id/url_field")),
-          Map.entry("com.microsoft.emmx", ImmutableList.of("com.microsoft.emmx:id/url_bar")));
+          new java.util.AbstractMap.SimpleEntry<>("com.microsoft.emmx", ImmutableList.of("com.microsoft.emmx:id/url_bar")));
 
   /**
    * Filter for WebView container node. See {@link

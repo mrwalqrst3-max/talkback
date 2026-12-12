@@ -3,6 +3,8 @@ apply plugin: 'kotlin-android'
 apply from: "../shared.gradle"
 
 dependencies {
+    // Lua engine for the plugin system (pure Java, no NDK).
+    implementation 'org.luaj:luaj-jse:3.0.1'
     implementation project(':proguard')
     implementation project(':utils')
     implementation project(':brailleime')

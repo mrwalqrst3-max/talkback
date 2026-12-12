@@ -263,5 +263,33 @@
             </intent-filter>
         </receiver>
 
-    </application>
+    
+        <!-- Plugin manager: import, run, edit, export and delete Lua plugins. -->
+        <activity
+            android:name="com.google.android.accessibility.talkback.plugins.PluginManagerActivity"
+            android:exported="true"
+            android:label="TalkBack plugins"
+            android:theme="@android:style/Theme.DeviceDefault">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name="com.google.android.accessibility.talkback.plugins.PluginEditorActivity"
+            android:exported="false"
+            android:label="Plugin editor"
+            android:theme="@android:style/Theme.DeviceDefault" />
+
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.plugins"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/plugin_file_paths" />
+        </provider>
+</application>
 </manifest>

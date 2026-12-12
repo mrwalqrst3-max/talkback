@@ -29,7 +29,6 @@ android {
         checkDependencies true
         baseline = file("lint-baseline.xml")
         textReport true
-        textOutput 'stdout'
         abortOnError true
     }
     defaultConfig {

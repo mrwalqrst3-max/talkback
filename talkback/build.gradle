@@ -21,6 +21,17 @@ dependencies {
 
 android {
     namespace "com.google.android.accessibility.talkback"
+    // TalkBack OV: NewApi is the check that would have caught the API 33 call that killed the
+    // service on Android 12. The inherited code has many sites, so they live in a baseline; a new
+    // one fails the build. The baseline is written on the first run when the file is absent.
+    lint {
+        checkOnly 'NewApi'
+        checkDependencies true
+        baseline = file("lint-baseline.xml")
+        textReport true
+        textOutput 'stdout'
+        abortOnError true
+    }
     defaultConfig {
         buildConfigField("String", "APPLICATION_ID", '"' + talkbackApplicationId + '"')
         buildConfigField("String", "GEMINI_API_KEY", "\"\"")

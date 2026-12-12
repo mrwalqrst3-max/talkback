@@ -78,6 +78,7 @@ import com.google.android.accessibility.talkback.focusmanagement.interpreter.Scr
 import com.google.android.accessibility.talkback.focusmanagement.interpreter.ScreenStateMonitor;
 import com.google.android.accessibility.talkback.focusmanagement.record.FocusActionInfo;
 import com.google.android.accessibility.talkback.focusmanagement.record.FocusActionRecord;
+import com.google.android.accessibility.talkback.keyboard.KeyboardSwipeInterceptor;
 import com.google.android.accessibility.talkback.utils.FocusTrace;
 import com.google.android.accessibility.talkback.utils.LinkUtils;
 import com.google.android.accessibility.talkback.utils.TalkbackFeatureSupport;
@@ -513,6 +514,14 @@ public class FocusProcessorForLogicalNavigation {
       @Nullable EventId eventId) {
     if (navigationAction.targetType == NavigationTarget.TARGET_WINDOW) {
       return navigateToWindowTarget(pivot, navigationAction, eventId);
+    }
+    // TalkBack OV: inside a keyboard, the next or previous key comes from our own memory of the last
+    // key, not from where the app has since put the focus. This runs before the normal traversal
+    // and swallows the swipe when it succeeds.
+    if (navigationAction.searchDirection != TraversalStrategy.SEARCH_FOCUS_UNKNOWN
+        && KeyboardSwipeInterceptor.intercept(
+            service, navigationAction.searchDirection == TraversalStrategy.SEARCH_FOCUS_FORWARD)) {
+      return true;
     }
     // TalkBack OV: inside a keyboard the focus moves key to key, the way it moves between any other
     // items on screen, so a swipe keeps the focus in the keyboard instead of jumping into the app.

@@ -15,4 +15,8 @@
     <string name="focus_trace_export_failed">No trace to save yet. Turn on Record focus trace, reproduce the problem, then turn it off and try again.</string>
     <string name="focus_trace_share_missing">No trace yet. Turn on Record focus trace, reproduce the problem, then come back.</string>
     <string name="focus_trace_share_title">Share focus trace</string>
+    <string name="pref_keyboard_swipe_intercept_key" translatable="false">pref_keyboard_swipe_intercept</string>
+    <bool name="pref_keyboard_swipe_intercept_default">true</bool>
+    <string name="title_pref_keyboard_swipe_intercept">Keyboard swipes move key to key</string>
+    <string name="summary_pref_keyboard_swipe_intercept">Moves the focus between the keys of a keyboard from our own memory of the last key, instead of following the app. Turn it off if a swipe inside a keyboard misbehaves.</string>
 </resources>

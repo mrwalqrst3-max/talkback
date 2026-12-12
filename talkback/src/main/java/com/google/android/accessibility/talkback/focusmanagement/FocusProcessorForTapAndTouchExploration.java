@@ -39,6 +39,7 @@ import androidx.core.view.accessibility.AccessibilityNodeInfoCompat;
 import androidx.core.view.accessibility.AccessibilityWindowInfoCompat;
 import com.google.android.accessibility.talkback.ActorState;
 import com.google.android.accessibility.talkback.eventprocessor.EventState;
+import com.google.android.accessibility.talkback.keyboard.KeyboardSwipeInterceptor;
 import com.google.android.accessibility.talkback.utils.FocusTrace;
 import com.google.android.accessibility.talkback.Interpretation;
 import com.google.android.accessibility.talkback.Pipeline;
@@ -259,6 +260,10 @@ public class FocusProcessorForTapAndTouchExploration {
     keyClickedOnTouchDown = false;
     if (isEnableLiftToType() && isImeKey(touchedFocusableNode)) {
       postDelayHandler.keyDownClickAfterDelay(KEY_DOWN_CLICK_DELAY_MS);
+    }
+    // TalkBack OV: remember the key the finger is on, so a following swipe starts from it.
+    if (touchedFocusableNode != null && isImeKey(touchedFocusableNode)) {
+      KeyboardSwipeInterceptor.rememberKey(touchedFocusableNode.unwrap());
     }
     if (touchedFocusableNode != null && !touchedFocusableNode.isAccessibilityFocused()) {
       // TalkBack do not enter the focused view with Split-typing & Lift-to-type the same time. When

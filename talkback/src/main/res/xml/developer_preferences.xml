@@ -10,6 +10,11 @@
       android:key="@string/pref_focus_trace_key"
       android:title="@string/title_pref_focus_trace"
       android:summary="@string/summary_pref_focus_trace"/>
+  <com.google.android.accessibility.material.preference.AccessibilitySuiteSwitchPreference
+      android:defaultValue="@bool/pref_keyboard_swipe_intercept_default"
+      android:key="@string/pref_keyboard_swipe_intercept_key"
+      android:title="@string/title_pref_keyboard_swipe_intercept"
+      android:summary="@string/summary_pref_keyboard_swipe_intercept"/>
   <com.google.android.accessibility.material.preference.AccessibilitySuitePreference
       android:key="@string/pref_focus_trace_export_key"
       android:title="@string/title_pref_focus_trace_export"

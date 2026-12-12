@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ported from the Backtalk fork (Apache 2.0), pronunciation layer. English default. -->
+<resources>
+    <string name="pref_custom_removal_key" translatable="false">pref_custom_removal_key</string>
+    <string name="pref_dictionary_regex_key" translatable="false">pref_dictionary_regex_key</string>
+    <string name="pref_emoji_naming_key" translatable="false">pref_emoji_naming_key</string>
+    <string name="pref_emoji_naming_value_default" translatable="false">off</string>
+    <string name="pref_pronunciation_dictionary_key" translatable="false">pref_pronunciation_dictionary_key</string>
+    <string name="pref_pronunciation_removals_key" translatable="false">pref_pronunciation_removals_key</string>
+    <string name="pref_pronunciation_symbols_key" translatable="false">pref_pronunciation_symbols_key</string>
+    <string name="pref_punctuation_custom_key" translatable="false">pref_punctuation_custom_key</string>
+    <string name="pref_punctuation_mark_close_paren_key" translatable="false">pref_punctuation_mark_close_paren_key</string>
+    <string name="pref_punctuation_mark_colon_key" translatable="false">pref_punctuation_mark_colon_key</string>
+    <string name="pref_punctuation_mark_comma_key" translatable="false">pref_punctuation_mark_comma_key</string>
+    <string name="pref_punctuation_mark_dash_key" translatable="false">pref_punctuation_mark_dash_key</string>
+    <string name="pref_punctuation_mark_exclamation_key" translatable="false">pref_punctuation_mark_exclamation_key</string>
+    <string name="pref_punctuation_mark_open_paren_key" translatable="false">pref_punctuation_mark_open_paren_key</string>
+    <string name="pref_punctuation_mark_period_key" translatable="false">pref_punctuation_mark_period_key</string>
+    <string name="pref_punctuation_mark_question_key" translatable="false">pref_punctuation_mark_question_key</string>
+    <string name="pref_punctuation_mark_semicolon_key" translatable="false">pref_punctuation_mark_semicolon_key</string>
+    <string name="pref_punctuation_mode_key" translatable="false">pref_punctuation_mode_key</string>
+    <string name="pref_punctuation_mode_value_default" translatable="false">off</string>
+    <string name="pref_remove_emoji_key" translatable="false">pref_remove_emoji_key</string>
+    <string name="pref_speak_numbers_digit_by_digit_key" translatable="false">pref_speak_numbers_digit_by_digit_key</string>
+    <string name="pref_speak_symbols_key" translatable="false">pref_speak_symbols_key</string>
+    <string name="pref_split_mixed_direction_key" translatable="false">pref_split_mixed_direction_key</string>
+    <string name="pref_strip_tashkeel_key" translatable="false">pref_strip_tashkeel_key</string>
+    <string name="summary_pref_custom_removal">Drop the text in the list below before anything is said, such as marks that only make the engine stumble. Off, the list is kept but nothing is removed.</string>
+    <string name="summary_pref_dictionary_regex">Match by pattern instead of by exact text, so one entry can cover a whole shape of words. A pattern that is wrong is skipped, but it can make the rest of the dictionary hard to reason about, so turn this on only when you need it.</string>
+    <string name="summary_pref_emoji_naming">Choose whether emoji are read out by name, by a short name, or left out of speech. Off, an emoji is whatever your engine makes of it. Emoji with no name yet are left as they are.</string>
+    <string name="summary_pref_pronunciation_dictionary">Text as it appears on screen, and how it should be said instead.</string>
+    <string name="summary_pref_pronunciation_removals">The text to drop before speaking, one entry each.</string>
+    <string name="summary_pref_pronunciation_symbols">Each symbol, and the word it is spoken as.</string>
+    <string name="summary_pref_punctuation_custom">A ticked mark is said by name in custom reading only, and has no effect in the other two choices.</string>
+    <string name="summary_pref_punctuation_mark">This mark is said by name in custom reading.</string>
+    <string name="summary_pref_punctuation_mode">Off leaves the marks to the engine, which pauses instead of naming them. Every mark says each one by name. Custom says only the marks you tick below.</string>
+    <string name="summary_pref_remove_emoji">Drop emoji from speech instead of saying them.</string>
+    <string name="summary_pref_speak_numbers_digit_by_digit">Say 2026 as two zero two six. Phone numbers and codes need this; off, numbers are read as a normal number.</string>
+    <string name="summary_pref_speak_symbols">Say every symbol by its name, with a space around it, instead of skipping it.</string>
+    <string name="summary_pref_split_mixed_direction">Speak the Arabic and the English or the numbers in a sentence one part after another, in the order they appear, so an engine cannot read them backwards. Turn it off if speech sounds choppy on your engine.</string>
+    <string name="summary_pref_strip_tashkeel">Remove the Arabic diacritics before speaking. Off keeps them, because they change the pronunciation; turn this on if your engine stumbles over them.</string>
+    <string name="title_pref_custom_removal">Remove marks before speaking</string>
+    <string name="title_pref_dictionary_regex">Treat dictionary entries as patterns</string>
+    <string name="title_pref_emoji_naming">Say what an emoji means</string>
+    <string name="title_pref_pronunciation_dictionary">Pronunciation dictionary</string>
+    <string name="title_pref_pronunciation_symbols">Symbol names</string>
+    <string name="title_pref_punctuation_custom">Custom marks</string>
+    <string name="title_pref_punctuation_mark_close_paren">Say the close bracket</string>
+    <string name="title_pref_punctuation_mark_colon">Say the colon</string>
+    <string name="title_pref_punctuation_mark_comma">Say the comma</string>
+    <string name="title_pref_punctuation_mark_dash">Say the dash</string>
+    <string name="title_pref_punctuation_mark_exclamation">Say the exclamation mark</string>
+    <string name="title_pref_punctuation_mark_open_paren">Say the open bracket</string>
+    <string name="title_pref_punctuation_mark_period">Say the full stop</string>
+    <string name="title_pref_punctuation_mark_question">Say the question mark</string>
+    <string name="title_pref_punctuation_mark_semicolon">Say the semicolon</string>
+    <string name="title_pref_punctuation_mode">Say the punctuation</string>
+    <string name="title_pref_remove_emoji">Leave emoji out</string>
+    <string name="title_pref_speak_numbers_digit_by_digit">Speak numbers digit by digit</string>
+    <string name="title_pref_speak_symbols">Speak symbols</string>
+    <string name="title_pref_split_mixed_direction">Keep mixed Arabic and English in order</string>
+    <string name="title_pref_strip_tashkeel">Drop the tashkeel</string>
+    <string name="title_pref_pronunciation">Pronunciation</string>
+    <string name="pronunciation_add">Add</string>
+    <string name="pronunciation_cancel">Cancel</string>
+    <string name="pronunciation_delete">Delete</string>
+    <string name="pronunciation_deleted">%1$s removed.</string>
+    <string name="pronunciation_edit_title">Change what %1$s is said as</string>
+    <string name="pronunciation_entry">%1$s: %2$s</string>
+    <string name="pronunciation_from_hint">As it appears on screen</string>
+    <string name="pronunciation_need_both">Both fields are needed.</string>
+    <string name="pronunciation_removal_hint">Text to remove</string>
+    <string name="pronunciation_save">Save</string>
+    <string name="pronunciation_saved">%1$s is now said as %2$s.</string>
+    <string name="pronunciation_table_count">%1$d entries</string>
+    <string name="pronunciation_table_empty">No entries yet.</string>
+    <string name="pronunciation_to_hint">As it should be said</string>
+    <string name="punctuation_name_close_paren">close bracket</string>
+    <string name="punctuation_name_colon">colon</string>
+    <string name="punctuation_name_comma">comma</string>
+    <string name="punctuation_name_dash">dash</string>
+    <string name="punctuation_name_exclamation">exclamation mark</string>
+    <string name="punctuation_name_open_paren">open bracket</string>
+    <string name="punctuation_name_period">full stop</string>
+    <string name="punctuation_name_question">question mark</string>
+    <string name="punctuation_name_semicolon">semicolon</string>
+    <string name="pref_pronunciation_screen_key" translatable="false">pref_pronunciation_screen_key</string>
+    <string name="summary_pref_pronunciation_screen">Numbers, symbols, emoji, punctuation and your own pronunciation entries</string>
+</resources>

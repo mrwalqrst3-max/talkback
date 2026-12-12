@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <bool name="pref_speak_numbers_digit_by_digit_default">false</bool>
+    <bool name="pref_speak_symbols_default">false</bool>
+    <bool name="pref_remove_emoji_default">false</bool>
+    <bool name="pref_strip_tashkeel_default">false</bool>
+    <bool name="pref_split_mixed_direction_default">true</bool>
+    <bool name="pref_custom_removal_default">false</bool>
+    <bool name="pref_dictionary_regex_default">false</bool>
+    <bool name="pref_punctuation_mark_comma_default">true</bool>
+    <bool name="pref_punctuation_mark_period_default">true</bool>
+    <bool name="pref_punctuation_mark_question_default">true</bool>
+    <bool name="pref_punctuation_mark_exclamation_default">true</bool>
+    <bool name="pref_punctuation_mark_colon_default">true</bool>
+    <bool name="pref_punctuation_mark_semicolon_default">true</bool>
+    <bool name="pref_punctuation_mark_dash_default">true</bool>
+    <bool name="pref_punctuation_mark_open_paren_default">true</bool>
+    <bool name="pref_punctuation_mark_close_paren_default">true</bool>
+</resources>

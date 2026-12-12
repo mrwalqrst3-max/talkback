@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!-- Backtalk: the pronunciation layer. Names and defaults follow the settings index in spec 00. -->
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+
+  <com.google.android.accessibility.material.preference.AccessibilitySuiteSwitchPreference
+      android:defaultValue="@bool/pref_speak_numbers_digit_by_digit_default"
+      android:key="@string/pref_speak_numbers_digit_by_digit_key"
+      android:summary="@string/summary_pref_speak_numbers_digit_by_digit"
+      android:title="@string/title_pref_speak_numbers_digit_by_digit" />
+  <com.google.android.accessibility.material.preference.AccessibilitySuiteSwitchPreference
+      android:defaultValue="@bool/pref_speak_symbols_default"
+      android:key="@string/pref_speak_symbols_key"
+      android:summary="@string/summary_pref_speak_symbols"
+      android:title="@string/title_pref_speak_symbols" />
+  <com.google.android.accessibility.material.preference.AccessibilitySuiteListPreference
+      android:defaultValue="@string/pref_emoji_naming_value_default"
+      android:entries="@array/pref_emoji_naming_entries"
+      android:entryValues="@array/pref_emoji_naming_values"
+      android:key="@string/pref_emoji_naming_key"
+      android:summary="@string/summary_pref_emoji_naming"
+      android:title="@string/title_pref_emoji_naming" />
+  <com.google.android.accessibility.material.preference.AccessibilitySuiteSwitchPreference
+      android:defaultValue="@bool/pref_remove_emoji_default"
+      android:key="@string/pref_remove_emoji_key"
+      android:summary="@string/summary_pref_remove_emoji"
+      android:title="@string/title_pref_remove_emoji" />
+  <com.google.android.accessibility.material.preference.AccessibilitySuiteSwitchPreference
+      android:defaultValue="@bool/pref_strip_tashkeel_default"
+      android:key="@string/pref_strip_tashkeel_key"
+      android:summary="@string/summary_pref_strip_tashkeel"
+      android:title="@string/title_pref_strip_tashkeel" />
+
+  <com.google.android.accessibility.material.preference.AccessibilitySuiteListPreference
+      android:defaultValue="@string/pref_punctuation_mode_value_default"
+      android:entries="@array/pref_punctuation_mode_entries"
+      android:entryValues="@array/pref_punctuation_mode_values"
+      android:key="@string/pref_punctuation_mode_key"
+      android:summary="@string/summary_pref_punctuation_mode"
+      android:title="@string/title_pref_punctuation_mode" />
+  <PreferenceScreen
+      android:key="@string/pref_punctuation_custom_key"
+      android:summary="@string/summary_pref_punctuation_custom"
+      android:title="@string/title_pref_punctuation_custom">
+    <com.google.android.accessibility.material.preference.AccessibilitySuiteSwitchPreference
+        android:defaultValue="@bool/pref_punctuation_mark_comma_default"
+        android:key="@string/pref_punctuation_mark_comma_key"
+        android:summary="@string/summary_pref_punctuation_mark"
+        android:title="@string/title_pref_punctuation_mark_comma" />
+    <com.google.android.accessibility.material.preference.AccessibilitySuiteSwitchPreference
+        android:defaultValue="@bool/pref_punctuation_mark_period_default"
+        android:key="@string/pref_punctuation_mark_period_key"
+        android:summary="@string/summary_pref_punctuation_mark"
+        android:title="@string/title_pref_punctuation_mark_period" />
+    <com.google.android.accessibility.material.preference.AccessibilitySuiteSwitchPreference
+        android:defaultValue="@bool/pref_punctuation_mark_question_default"
+        android:key="@string/pref_punctuation_mark_question_key"
+        android:summary="@string/summary_pref_punctuation_mark"
+        android:title="@string/title_pref_punctuation_mark_question" />
+    <com.google.android.accessibility.material.preference.AccessibilitySuiteSwitchPreference
+        android:defaultValue="@bool/pref_punctuation_mark_exclamation_default"
+        android:key="@string/pref_punctuation_mark_exclamation_key"
+        android:summary="@string/summary_pref_punctuation_mark"
+        android:title="@string/title_pref_punctuation_mark_exclamation" />
+    <com.google.android.accessibility.material.preference.AccessibilitySuiteSwitchPreference
+        android:defaultValue="@bool/pref_punctuation_mark_colon_default"
+        android:key="@string/pref_punctuation_mark_colon_key"
+        android:summary="@string/summary_pref_punctuation_mark"
+        android:title="@string/title_pref_punctuation_mark_colon" />
+    <com.google.android.accessibility.material.preference.AccessibilitySuiteSwitchPreference
+        android:defaultValue="@bool/pref_punctuation_mark_semicolon_default"
+        android:key="@string/pref_punctuation_mark_semicolon_key"
+        android:summary="@string/summary_pref_punctuation_mark"
+        android:title="@string/title_pref_punctuation_mark_semicolon" />
+    <com.google.android.accessibility.material.preference.AccessibilitySuiteSwitchPreference
+        android:defaultValue="@bool/pref_punctuation_mark_dash_default"
+        android:key="@string/pref_punctuation_mark_dash_key"
+        android:summary="@string/summary_pref_punctuation_mark"
+        android:title="@string/title_pref_punctuation_mark_dash" />
+    <com.google.android.accessibility.material.preference.AccessibilitySuiteSwitchPreference
+        android:defaultValue="@bool/pref_punctuation_mark_open_paren_default"
+        android:key="@string/pref_punctuation_mark_open_paren_key"
+        android:summary="@string/summary_pref_punctuation_mark"
+        android:title="@string/title_pref_punctuation_mark_open_paren" />
+    <com.google.android.accessibility.material.preference.AccessibilitySuiteSwitchPreference
+        android:defaultValue="@bool/pref_punctuation_mark_close_paren_default"
+        android:key="@string/pref_punctuation_mark_close_paren_key"
+        android:summary="@string/summary_pref_punctuation_mark"
+        android:title="@string/title_pref_punctuation_mark_close_paren" />
+  </PreferenceScreen>
+
+  <com.google.android.accessibility.material.preference.AccessibilitySuiteSwitchPreference
+      android:defaultValue="@bool/pref_split_mixed_direction_default"
+      android:key="@string/pref_split_mixed_direction_key"
+      android:summary="@string/summary_pref_split_mixed_direction"
+      android:title="@string/title_pref_split_mixed_direction" />
+
+  <com.google.android.accessibility.material.preference.AccessibilitySuitePreference
+      android:key="@string/pref_pronunciation_dictionary_key"
+      android:persistent="false"
+      android:summary="@string/summary_pref_pronunciation_dictionary"
+      android:title="@string/title_pref_pronunciation_dictionary" />
+  <com.google.android.accessibility.material.preference.AccessibilitySuiteSwitchPreference
+      android:defaultValue="@bool/pref_custom_removal_default"
+      android:key="@string/pref_custom_removal_key"
+      android:summary="@string/summary_pref_custom_removal"
+      android:title="@string/title_pref_custom_removal" />
+  <com.google.android.accessibility.material.preference.AccessibilitySuitePreference
+      android:key="@string/pref_pronunciation_removals_key"
+      android:persistent="false"
+      android:summary="@string/summary_pref_pronunciation_removals"
+      android:title="@string/title_pref_custom_removal" />
+  <com.google.android.accessibility.material.preference.AccessibilitySuiteSwitchPreference
+      android:defaultValue="@bool/pref_dictionary_regex_default"
+      android:key="@string/pref_dictionary_regex_key"
+      android:summary="@string/summary_pref_dictionary_regex"
+      android:title="@string/title_pref_dictionary_regex" />
+  <com.google.android.accessibility.material.preference.AccessibilitySuitePreference
+      android:key="@string/pref_pronunciation_symbols_key"
+      android:persistent="false"
+      android:summary="@string/summary_pref_pronunciation_symbols"
+      android:title="@string/title_pref_pronunciation_symbols" />
+</PreferenceScreen>

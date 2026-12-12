@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="pref_emoji_naming_entries">
+        <item>إيقاف</item>
+        <item>الاسم الكامل</item>
+        <item>الاسم القصير</item>
+        <item>حذف الإيموجي</item>
+    </string-array>
+    <string-array name="pref_emoji_naming_values" translatable="false">
+        <item>off</item>
+        <item>full</item>
+        <item>short</item>
+        <item>drop</item>
+    </string-array>
+    <string-array name="pref_punctuation_mode_entries">
+        <item>إيقاف</item>
+        <item>كل العلامات</item>
+        <item>مخصص</item>
+    </string-array>
+    <string-array name="pref_punctuation_mode_values" translatable="false">
+        <item>off</item>
+        <item>all</item>
+        <item>custom</item>
+    </string-array>
+</resources>

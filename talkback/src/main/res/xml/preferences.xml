@@ -52,6 +52,12 @@
         android:fragment="com.google.android.accessibility.talkback.preference.base.SoundAndVibrationFragment"
         android:key="@string/pref_sound_and_vibration_key"
         android:title="@string/title_pref_sound_and_vibration" />
+    <com.google.android.accessibility.material.preference.AccessibilitySuitePreference
+        android:fragment="com.google.android.accessibility.talkback.preference.base.PronunciationSettingsFragment"
+        android:key="@string/pref_pronunciation_screen_key"
+        android:persistent="false"
+        android:summary="@string/summary_pref_pronunciation_screen"
+        android:title="@string/title_pref_pronunciation" />
   </com.google.android.accessibility.material.preference.AccessibilitySuitePreferenceCategory>
   <com.google.android.accessibility.material.preference.AccessibilitySuitePreferenceCategory
       android:key="@string/pref_category_visual_key"

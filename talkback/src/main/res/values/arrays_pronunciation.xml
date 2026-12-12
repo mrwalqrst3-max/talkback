@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="pref_emoji_naming_entries">
+        <item>Off</item>
+        <item>Full name</item>
+        <item>Short name</item>
+        <item>Remove emoji</item>
+    </string-array>
+    <string-array name="pref_emoji_naming_values" translatable="false">
+        <item>off</item>
+        <item>full</item>
+        <item>short</item>
+        <item>drop</item>
+    </string-array>
+    <string-array name="pref_punctuation_mode_entries">
+        <item>Off</item>
+        <item>All marks</item>
+        <item>Custom</item>
+    </string-array>
+    <string-array name="pref_punctuation_mode_values" translatable="false">
+        <item>off</item>
+        <item>all</item>
+        <item>custom</item>
+    </string-array>
+</resources>

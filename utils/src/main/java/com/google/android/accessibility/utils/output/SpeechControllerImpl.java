@@ -105,6 +105,17 @@ public class SpeechControllerImpl implements SpeechController {
   /** Prefix for utterance IDs. */
   private static final String UTTERANCE_ID_PREFIX = "talkback_";
 
+  /**
+   * TalkBack OV: the pronunciation layer, called for every utterance. Null means speak as written.
+   * It is set once when the service starts; a literal reading is passed through unchanged.
+   */
+  private @Nullable TextNormalizer textNormalizer;
+
+  /** TalkBack OV: sets the pronunciation layer. */
+  public void setTextNormalizer(@Nullable TextNormalizer normalizer) {
+    this.textNormalizer = normalizer;
+  }
+
   /** The number of recently-spoken items to keep in history. */
   private static final int MAX_HISTORY_ITEMS = 10;
 
@@ -2011,6 +2022,11 @@ public class SpeechControllerImpl implements SpeechController {
       text = null;
     } else {
       text = fragment.getText();
+      // TalkBack OV: the pronunciation layer sits on the one path every utterance takes, so nothing
+      // is spoken without passing through it. A literal reading comes back exactly as written.
+      if (textNormalizer != null && text != null) {
+        text = textNormalizer.normalize(text, feedbackItem.hasFlag(FeedbackItem.FLAG_LITERAL_TEXT));
+      }
     }
     final Locale locale = fragment.getLocale();
 

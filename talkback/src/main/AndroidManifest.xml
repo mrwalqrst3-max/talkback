@@ -169,6 +169,13 @@
             android:directBootAware="true">
         </activity>
 
+        <activity
+            android:name="com.google.android.accessibility.talkback.speech.PronunciationTableActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:taskAffinity="com.google.android.accessibility.talkback.PronunciationAffinity" />
         <activity android:name="com.google.android.accessibility.talkback.labeling.LabelImportActivity"
             android:excludeFromRecents="true"
             android:theme="@style/DialogStyle"

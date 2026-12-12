@@ -43,12 +43,10 @@ public final class KeyboardSwipeInterceptor {
   /** How long the remembered key stays usable. */
   private static final long MEMORY_MS = 5000;
 
-  /** Height of one row bucket when the keys are put into reading order. */
-  private static final int ROW_BUCKET_PX = 12;
-
   /** A keyboard is one window; a custom one can hold a lot of nodes. */
   private static final int MAX_KEYS = 200;
 
+  private static @Nullable AccessibilityNodeInfo lastKeyNode;
   private static @Nullable Rect lastKeyBounds;
   private static @Nullable String lastKeyViewId;
   private static long lastKeyAt;
@@ -74,6 +72,7 @@ public final class KeyboardSwipeInterceptor {
     if (bounds.isEmpty()) {
       return;
     }
+    lastKeyNode = AccessibilityNodeInfo.obtain(key);
     lastKeyBounds = bounds;
     CharSequence viewId = key.getViewIdResourceName();
     lastKeyViewId = viewId == null ? null : viewId.toString();
@@ -82,9 +81,36 @@ public final class KeyboardSwipeInterceptor {
 
   /** Forgets the remembered key, for example when the keyboard closes. */
   public static void forget() {
+    lastKeyNode = null;
     lastKeyBounds = null;
     lastKeyViewId = null;
     lastKeyAt = 0;
+  }
+
+  /**
+   * Clicks the key our swipe last focused, if there is one and it is still in a keyboard.
+   *
+   * <p>This is what makes a double tap activate the key that was swiped to: the normal click path
+   * acts on whatever node it considers current, which after a key press is the app behind the
+   * keyboard, so the tap would go there instead of to the key.
+   *
+   * @return true when the key was clicked, so the caller can leave the normal click alone
+   */
+  public static boolean clickRememberedKey() {
+    AccessibilityNodeInfo key = lastKeyNode;
+    if (key == null || SystemClock.uptimeMillis() - lastKeyAt > MEMORY_MS) {
+      return false;
+    }
+    if (!key.refresh()) {
+      return false;
+    }
+    AccessibilityWindowInfo window = key.getWindow();
+    if (window == null || window.getType() != AccessibilityWindowInfo.TYPE_INPUT_METHOD) {
+      return false;
+    }
+    FocusTrace.setCaller("keyTap", "click the focused key");
+    FocusTrace.logAction("keyTap", "click the focused key", key);
+    return key.performAction(AccessibilityNodeInfo.ACTION_CLICK);
   }
 
   /**
@@ -141,19 +167,18 @@ public final class KeyboardSwipeInterceptor {
     }
     // Reading order first, so a keyboard whose tree order is not its visual order still moves the
     // way the keys look.
-    sortIntoReadingOrder(keys, isRtl(service));
+    List<Integer> order = KeyboardKeyOrder.order(boundsOf(keys));
+    List<AccessibilityNodeInfo> ordered = new ArrayList<>(keys.size());
+    for (int index : order) {
+      ordered.add(keys.get(index));
+    }
+    keys = ordered;
     int base = indexOfRemembered(keys);
     if (base < 0 && focusedInKeyboard != null) {
       base = indexOfBounds(keys, focusedInKeyboard);
     }
-    int targetIndex;
-    if (base < 0) {
-      // Nothing to start from: the next swipe starts at the beginning or the end of the keyboard.
-      targetIndex = forward ? 0 : keys.size() - 1;
-    } else {
-      targetIndex = forward ? base + 1 : base - 1;
-    }
-    if (targetIndex < 0 || targetIndex >= keys.size()) {
+    int targetIndex = KeyboardKeyOrder.step(keys.size(), base, forward);
+    if (targetIndex < 0) {
       if (focusInKeyboard) {
         // He has swiped past the end of the keyboard himself. Let the normal navigation take it, so
         // he can always leave the keyboard and reach the app behind it.
@@ -161,7 +186,7 @@ public final class KeyboardSwipeInterceptor {
       }
       // Otherwise the focus was pulled out of the keyboard by the app, and he is still typing: stay
       // in the keyboard and start again from the other end.
-      targetIndex = targetIndex < 0 ? keys.size() - 1 : 0;
+      targetIndex = forward ? keys.size() - 1 : 0;
     }
     AccessibilityNodeInfo target = keys.get(targetIndex);
     FocusTrace.setCaller("swipeIntercept", forward ? "next key" : "previous key");
@@ -170,14 +195,18 @@ public final class KeyboardSwipeInterceptor {
     return AccessibilityNodeInfoCompat.wrap(target);
   }
 
-  /** Whether the keyboard is laid out right to left, so a row reads from the right. */
-  private static boolean isRtl(AccessibilityService service) {
-    try {
-      return service.getResources().getConfiguration().getLayoutDirection()
-          == android.view.View.LAYOUT_DIRECTION_RTL;
-    } catch (RuntimeException e) {
-      return false;
+  /** One {left, top, right, bottom} rectangle per key, for the ordering rule. */
+  private static int[][] boundsOf(List<AccessibilityNodeInfo> keys) {
+    int[][] bounds = new int[keys.size()][4];
+    Rect rect = new Rect();
+    for (int i = 0; i < keys.size(); i++) {
+      keys.get(i).getBoundsInScreen(rect);
+      bounds[i][0] = rect.left;
+      bounds[i][1] = rect.top;
+      bounds[i][2] = rect.right;
+      bounds[i][3] = rect.bottom;
     }
+    return bounds;
   }
 
   /** Collects the keys of a keyboard in tree order, which for a keyboard is row order. */
@@ -233,27 +262,6 @@ public final class KeyboardSwipeInterceptor {
       }
     }
     return -1;
-  }
-
-  /**
-   * Orders the keys the way they read: by row from the top, then left to right inside a row. Rows
-   * are bucketed by vertical centre, so a key that sits a little higher than its neighbours on the
-   * same row does not jump to the row above.
-   */
-  private static void sortIntoReadingOrder(List<AccessibilityNodeInfo> keys, boolean rtl) {
-    keys.sort(
-        (left, right) -> {
-          Rect a = new Rect();
-          Rect b = new Rect();
-          left.getBoundsInScreen(a);
-          right.getBoundsInScreen(b);
-          int rowA = (a.top + a.bottom) / 2 / ROW_BUCKET_PX;
-          int rowB = (b.top + b.bottom) / 2 / ROW_BUCKET_PX;
-          if (rowA != rowB) {
-            return Integer.compare(rowA, rowB);
-          }
-          return rtl ? Integer.compare(b.left, a.left) : Integer.compare(a.left, b.left);
-        });
   }
 
   private static int indexOfRemembered(List<AccessibilityNodeInfo> keys) {

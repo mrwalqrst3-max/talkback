@@ -394,12 +394,18 @@ public class FocusProcessorForTapAndTouchExploration {
         && mayBeSingleTap
         && !keyClickedOnTouchDown
         && (currentTime - touchInteractionStartTime < TAP_TIMEOUT_MS)) {
-      // Perform click for single-tap mode.
-      result =
-          interpretationReceiver.input(
-              eventId,
-              /* event= */ null,
-              Interpretation.Touch.create(TAP, lastFocusableNodeBeingTouched));
+      // TalkBack OV: after a swipe focused a key, the double tap must activate that key, not the
+      // node under the finger or the app behind the keyboard.
+      if (KeyboardSwipeInterceptor.clickRememberedKey()) {
+        result = true;
+      } else {
+        // Perform click for single-tap mode.
+        result =
+            interpretationReceiver.input(
+                eventId,
+                /* event= */ null,
+                Interpretation.Touch.create(TAP, lastFocusableNodeBeingTouched));
+      }
     }
     // Perform Custom Action menu switching in reading control
     interpretationReceiver.input(eventId, null, Interpretation.TouchInteraction.create(false));

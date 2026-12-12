@@ -51,6 +51,9 @@ jobs:
           echo "KEY_ALIAS=$KEY_ALIAS" >> "$GITHUB_ENV"
           echo "KEY_PASSWORD=$KEY_PASSWORD" >> "$GITHUB_ENV"
 
+      - name: Run the keyboard order test
+        run: gradle :talkback:testPhoneDebugUnitTest --tests '*KeyboardKeyOrderTest*'
+
       - name: Build debug APK
         run: bash ./build.sh
 

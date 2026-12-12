@@ -1,0 +1,84 @@
+/*
+ * Copyright 2026 Obsidian Vanguard
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License"); you may not
+ * use this file except in compliance with the License. You may obtain a copy of
+ * the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
+ * WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the
+ * License for the specific language governing permissions and limitations under
+ * the License.
+ */
+
+package com.google.android.accessibility.talkback.keyboard;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+
+/**
+ * TalkBack OV: the order the keys of a keyboard are read in, and the step a swipe takes through
+ * them. Kept free of Android types so the order can be tested without a device.
+ *
+ * <p>This is the rule build 43 used, which the user described as coherent, with the direction of
+ * the step inverted: rows from the top, and inside a row from the left. Rows are bucketed by the
+ * vertical centre of a key, so a key sitting slightly higher than its neighbours on the same row
+ * does not jump to the row above.
+ */
+public final class KeyboardKeyOrder {
+
+  /** Height of one row bucket, in pixels. */
+  private static final int ROW_BUCKET_PX = 12;
+
+  private KeyboardKeyOrder() {}
+
+  /**
+   * The reading order of the keys.
+   *
+   * @param bounds one {left, top, right, bottom} rectangle per key
+   * @return the indexes of the keys in reading order
+   */
+  public static List<Integer> order(int[][] bounds) {
+    List<Integer> indexes = new ArrayList<>(bounds.length);
+    for (int i = 0; i < bounds.length; i++) {
+      indexes.add(i);
+    }
+    indexes.sort(
+        Comparator.comparingInt((Integer i) -> rowOf(bounds[i]))
+            .thenComparingInt(i -> bounds[i][0]));
+    return indexes;
+  }
+
+  private static int rowOf(int[] bounds) {
+    return ((bounds[1] + bounds[3]) / 2) / ROW_BUCKET_PX;
+  }
+
+  /**
+   * The index a swipe lands on.
+   *
+   * @param size how many keys there are
+   * @param from the index of the key the swipe starts from, or -1 when nothing is focused yet
+   * @param forward true for the next key, false for the previous one
+   * @return the index to focus, or -1 when the swipe has run past the end of the keyboard
+   */
+  public static int step(int size, int from, boolean forward) {
+    if (size <= 0) {
+      return -1;
+    }
+    if (from < 0) {
+      // Nothing to start from: the first swipe lands at the end the direction comes from.
+      return forward ? size - 1 : 0;
+    }
+    // The list is laid out left to right, and the swipe direction is inverted against it: that is
+    // the fix for the direction the user reported, with the order itself left as it was.
+    int target = forward ? from - 1 : from + 1;
+    if (target < 0 || target >= size) {
+      return -1;
+    }
+    return target;
+  }
+}

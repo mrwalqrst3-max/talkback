@@ -5,6 +5,8 @@ apply from: "../shared.gradle"
 dependencies {
     // Lua engine for the plugin system (pure Java, no NDK).
     implementation 'org.luaj:luaj-jse:3.0.1'
+    // TalkBack OV: plain JVM tests for the keyboard ordering rule, which needs no device.
+    testImplementation 'junit:junit:4.13.2'
     implementation project(':proguard')
     implementation project(':utils')
     implementation project(':brailleime')

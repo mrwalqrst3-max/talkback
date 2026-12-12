@@ -25,6 +25,9 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Environment;
 import android.provider.MediaStore;
+import android.accessibilityservice.AccessibilityService;
+import android.graphics.Rect;
+import android.os.SystemClock;
 import android.view.accessibility.AccessibilityEvent;
 import android.view.accessibility.AccessibilityNodeInfo;
 import android.view.accessibility.AccessibilityWindowInfo;
@@ -38,7 +41,11 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import org.checkerframework.checker.nullness.qual.Nullable;
@@ -69,6 +76,14 @@ public final class FocusTrace {
   private static int nextNodeNumber = 1;
   private static int lastNodeNumber = 0;
   private static String caller = "none";
+  /** Set when a focus event lands in a keyboard window, so the tree can be dumped next. */
+  private static boolean imeFocusPending;
+  private static long lastTreeDumpAt;
+  private static String lastTreeSignature = "";
+  /** Caps: a keyboard is one window, but a custom one can hold many nodes. */
+  private static final int TREE_MAX_NODES = 120;
+  private static final int TREE_MAX_DEPTH = 6;
+  private static final long TREE_MIN_INTERVAL_MS = 1500;
   private static String action = "none";
 
   private FocusTrace() {}
@@ -163,6 +178,9 @@ public final class FocusTrace {
     line.append(" caller=").append(caller);
     line.append(" action=").append(action);
     append("focus", line.toString(), null);
+    if ("IME".contentEquals(windowType)) {
+      imeFocusPending = true;
+    }
   }
 
   /** Records a focus action our own code took, with no node content. */
@@ -312,6 +330,121 @@ public final class FocusTrace {
     }
   }
 
+  /** Whether a keyboard tree dump is due: tracing on, and focus just landed in a keyboard. */
+  public static boolean shouldDumpKeyboard() {
+    return enabled && imeFocusPending;
+  }
+
+  /**
+   * Writes the keyboard window's node tree, structure only: depth, class, view id, clickable,
+   * focusable, accessibility focusable, bounds and child count, for the first nodes up to a cap,
+   * then the focused node's chain of parents.
+   *
+   * <p>It says nothing about text, content descriptions or key labels: what matters is whether the
+   * keys exist as separate nodes at all, and which of their flags are set.
+   */
+  public static synchronized void dumpKeyboardTree(@Nullable AccessibilityService service) {
+    imeFocusPending = false;
+    if (!enabled || service == null) {
+      return;
+    }
+    long now = SystemClock.uptimeMillis();
+    if (now - lastTreeDumpAt < TREE_MIN_INTERVAL_MS) {
+      return;
+    }
+    AccessibilityWindowInfo keyboard = null;
+    for (AccessibilityWindowInfo window : service.getWindows()) {
+      if (window != null && window.getType() == AccessibilityWindowInfo.TYPE_INPUT_METHOD) {
+        keyboard = window;
+        break;
+      }
+    }
+    if (keyboard == null) {
+      return;
+    }
+    AccessibilityNodeInfo root = keyboard.getRoot();
+    if (root == null) {
+      return;
+    }
+    List<String> lines = new ArrayList<>();
+    Deque<Object[]> queue = new ArrayDeque<>();
+    queue.add(new Object[] {root, 0});
+    int written = 0;
+    while (!queue.isEmpty() && written < TREE_MAX_NODES) {
+      Object[] item = queue.removeFirst();
+      AccessibilityNodeInfo node = (AccessibilityNodeInfo) item[0];
+      int depth = (Integer) item[1];
+      lines.add(describe(node, depth));
+      written++;
+      if (depth >= TREE_MAX_DEPTH) {
+        continue;
+      }
+      for (int i = 0; i < node.getChildCount(); i++) {
+        AccessibilityNodeInfo child = node.getChild(i);
+        if (child != null) {
+          queue.add(new Object[] {child, depth + 1});
+        }
+      }
+    }
+    // The focused node and the parents it sits in, which is what TalkBack actually focuses.
+    AccessibilityNodeInfo focused = root.findFocus(AccessibilityNodeInfo.FOCUS_ACCESSIBILITY);
+    if (focused != null) {
+      lines.add("focused-chain:");
+      AccessibilityNodeInfo walk = focused;
+      int depth = 0;
+      while (walk != null && depth < TREE_MAX_DEPTH) {
+        lines.add("  up" + depth + " " + describe(walk, 0));
+        walk = walk.getParent();
+        depth++;
+      }
+    }
+    String signature = Integer.toHexString(lines.toString().hashCode());
+    if (signature.equals(lastTreeSignature)) {
+      // The same keyboard, unchanged: no need to write it again.
+      return;
+    }
+    lastTreeSignature = signature;
+    lastTreeDumpAt = now;
+    lines.add(0, "ime nodes=" + written + " pkg=" + (root.getPackageName() == null
+        ? "?" : root.getPackageName().toString()) + " sig=" + signature);
+    appendLines("tree", lines);
+  }
+
+  /** One structural line for a node: no text, no content description. */
+  private static String describe(AccessibilityNodeInfo node, int depth) {
+    Rect bounds = new Rect();
+    node.getBoundsInScreen(bounds);
+    CharSequence className = node.getClassName();
+    CharSequence viewId = node.getViewIdResourceName();
+    StringBuilder line = new StringBuilder();
+    line.append("  d=").append(depth);
+    line.append(" ").append(className == null ? "?" : className.toString());
+    line.append(" id=").append(viewId == null ? "-" : viewId.toString());
+    line.append(" click=").append(node.isClickable());
+    line.append(" focus=").append(node.isFocusable());
+    line.append(" a11yfocus=").append(node.isAccessibilityFocused());
+    line.append(" children=").append(node.getChildCount());
+    line.append(" bounds=")
+        .append(bounds.left).append(',')
+        .append(bounds.top).append(',')
+        .append(bounds.right).append(',')
+        .append(bounds.bottom);
+    return line.toString();
+  }
+
+  /** Writes several lines in one go, so a tree dump does not open the file per node. */
+  private static synchronized void appendLines(String kind, List<String> lines) {
+    if (traceFile == null || lines.isEmpty()) {
+      return;
+    }
+    StringBuilder block = new StringBuilder();
+    for (String line : lines) {
+      block.append(TIME.format(new Date())).append(' ').append(kind).append(' ').append(line)
+          .append('\n');
+    }
+    write(block.toString());
+  }
+
   private static synchronized void append(String kind, String detail, String extra) {
     if (traceFile == null) {
       return;
@@ -322,6 +455,14 @@ public final class FocusTrace {
       line.append(' ').append(extra);
     }
     line.append('\n');
+    write(line.toString());
+  }
+
+  /** One place that touches the file, so every write shares the same cap and failure handling. */
+  private static synchronized void write(String text) {
+    if (traceFile == null) {
+      return;
+    }
     try {
       if (traceFile.length() > MAX_BYTES) {
         // Start again rather than grow; the newest typing is what matters.
@@ -330,7 +471,7 @@ public final class FocusTrace {
         }
       }
       try (FileOutputStream out = new FileOutputStream(traceFile, true)) {
-        out.write(line.toString().getBytes(StandardCharsets.UTF_8));
+        out.write(text.getBytes(StandardCharsets.UTF_8));
       }
     } catch (IOException e) {
       // A trace that cannot be written must never break the screen reader.

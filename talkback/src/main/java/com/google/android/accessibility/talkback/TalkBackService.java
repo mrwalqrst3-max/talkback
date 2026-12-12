@@ -1021,6 +1021,10 @@ public class TalkBackService extends AccessibilityServiceCompat
     // TalkBack OV: an opt-in structural trace of what moves focus, and the sticky guard that keeps
     // focus in the keyboard right after a key click.
     FocusTrace.logEvent(event);
+    if (FocusTrace.shouldDumpKeyboard()) {
+      // TalkBack OV: the keyboard window's node tree, so we can see whether its keys are nodes.
+      FocusTrace.dumpKeyboardTree(this);
+    }
     int eventType = event.getEventType();
     // Plugin hooks: Jieshuo fires a registered function on window content changes while touch
     // exploration is in use, keyed by package name. Keep that shape exactly.

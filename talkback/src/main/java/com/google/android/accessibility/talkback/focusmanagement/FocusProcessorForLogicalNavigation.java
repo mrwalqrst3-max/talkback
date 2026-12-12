@@ -236,8 +236,9 @@ public class FocusProcessorForLogicalNavigation {
             + navigationAction.searchDirection
             + " pivotInKeyboard="
             + isInKeyboardWindow(pivot)
-            + " keyboardHasFocus="
-            + KeyboardSwipeInterceptor.keyboardHoldsFocus(service));
+            + " keyboardFocus=["
+            + KeyboardSwipeInterceptor.keyboardFocusReport(service)
+            + "]");
     return switch (navigationAction.actionType) {
       case NavigationAction.DIRECTIONAL_NAVIGATION ->
           onDirectionalNavigationAction(

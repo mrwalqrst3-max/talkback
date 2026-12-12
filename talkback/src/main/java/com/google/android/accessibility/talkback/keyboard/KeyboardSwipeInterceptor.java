@@ -264,6 +264,11 @@ public final class KeyboardSwipeInterceptor {
         ordered.add(keys.get(index));
       }
       int base = pivot == null ? -1 : indexOfBounds(ordered, pivot.unwrap());
+      if (base < 0) {
+        // The focus is on a container inside the keyboard rather than on a key, which PixelBoard
+        // does as it traverses. Carry on from the key he was on last instead of jumping to an end.
+        base = indexOfRemembered(ordered);
+      }
       int targetIndex;
       if (base >= 0 && KeyboardKeyOrder.isImeActionId(viewIdOf(ordered.get(base)))) {
         targetIndex = KeyboardKeyOrder.step(ordered.size(), base, forward);
@@ -298,7 +303,38 @@ public final class KeyboardSwipeInterceptor {
    * skipped even though the user is typing on a key.
    */
   public static boolean keyboardHoldsFocus(AccessibilityService service) {
-    return focusedKey(service) != null;
+    return keyboardFocusReport(service).startsWith("ime=true root=true focus=true");
+  }
+
+  /**
+   * What the keyboard focus query actually found, for the trace.
+   *
+   * <p>It is a string because the interesting part is which step failed: no input-method window at
+   * all, a window with no root, a root with no accessibility focus, or an accessibility focus on a
+   * node that is not clickable. A single boolean cannot tell those apart, and that is what made the
+   * keyboard branch look like it was skipped for no reason.
+   */
+  public static String keyboardFocusReport(AccessibilityService service) {
+    if (service == null) {
+      return "ime=false root=false focus=false clickable=false";
+    }
+    boolean ime = false;
+    for (AccessibilityWindowInfo window : service.getWindows()) {
+      if (window == null || window.getType() != AccessibilityWindowInfo.TYPE_INPUT_METHOD) {
+        continue;
+      }
+      ime = true;
+      AccessibilityNodeInfo root = window.getRoot();
+      if (root == null) {
+        return "ime=true root=false focus=false clickable=false";
+      }
+      AccessibilityNodeInfo focused = root.findFocus(AccessibilityNodeInfo.FOCUS_ACCESSIBILITY);
+      if (focused == null) {
+        return "ime=true root=true focus=false clickable=false";
+      }
+      return "ime=true root=true focus=true clickable=" + focused.isClickable();
+    }
+    return "ime=false root=false focus=false clickable=false";
   }
 
   /** Whether a node is the keyboard's action key, the one a swipe leaves the keyboard from. */

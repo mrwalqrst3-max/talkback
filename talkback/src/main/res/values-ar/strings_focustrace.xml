@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="title_pref_focus_trace">تسجيل تتبع التركيز</string>
-    <string name="summary_pref_focus_trace">لتشخيص مشاكل التركيز. شغّله، وأعد إنتاج المشكلة في حقل فارغ بحروف تجريبية، ثم أوقفه: يُحفظ التتبع في مجلد التنزيلات باسم focus-trace.txt. يسجّل البنية فقط، ولا يسجّل أي نص.</string>
+    <string name="summary_pref_focus_trace">لتشخيص مشاكل التركيز. شغّله، واكتب حرفًا في حقل فارغ، ثم أوقفه: يُحفظ التتبع في مجلد التنزيلات باسم focus-trace.txt. يسجّل انتقالات التركيز وخريطة عناصر لوحة المفاتيح، البنية فقط، ولا يسجّل أي نص.</string>
     <string name="title_pref_focus_trace_export">حفظ تتبع التركيز في التنزيلات</string>
     <string name="summary_pref_focus_trace_export">ينسخ التتبع إلى مجلد التنزيلات باسم focus-trace.txt، حيث يستطيع أي تطبيق ملفات أو رسائل إرساله</string>
     <string name="title_pref_focus_trace_share">مشاركة تتبع التركيز</string>

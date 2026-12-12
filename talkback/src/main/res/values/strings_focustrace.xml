@@ -6,7 +6,7 @@
     <string name="pref_focus_trace_export_key" translatable="false">pref_focus_trace_export</string>
     <bool name="pref_focus_trace_default">false</bool>
     <string name="title_pref_focus_trace">Record focus trace</string>
-    <string name="summary_pref_focus_trace">For diagnosing focus problems. Turn it on, reproduce the problem in an empty field with dummy letters, then turn it off: the trace is saved to Downloads as focus-trace.txt. It records structure only, never text.</string>
+    <string name="summary_pref_focus_trace">For diagnosing focus problems. Turn it on, type a letter in an empty field, then turn it off: the trace is saved to Downloads as focus-trace.txt. It records focus moves and a map of the keyboard items, structure only, never text.</string>
     <string name="title_pref_focus_trace_export">Save focus trace to Downloads</string>
     <string name="summary_pref_focus_trace_export">Copies the trace to the Downloads folder as focus-trace.txt, where any file app or messaging app can send it</string>
     <string name="title_pref_focus_trace_share">Share focus trace</string>

@@ -66,7 +66,7 @@ public final class FocusTrace {
   public static final String FILE_NAME = "focus-trace.txt";
 
   /** Above this the file is started again, so a minute of typing cannot grow without limit. */
-  private static final long MAX_BYTES = 512 * 1024;
+  private static final long MAX_BYTES = 2 * 1024 * 1024;
 
   private static final SimpleDateFormat TIME = new SimpleDateFormat("HH:mm:ss.SSS", Locale.US);
 

@@ -40,7 +40,6 @@ import androidx.core.view.accessibility.AccessibilityWindowInfoCompat;
 import com.google.android.accessibility.talkback.ActorState;
 import com.google.android.accessibility.talkback.eventprocessor.EventState;
 import com.google.android.accessibility.talkback.utils.FocusTrace;
-import com.google.android.accessibility.talkback.utils.KeyboardStickyGuard;
 import com.google.android.accessibility.talkback.Interpretation;
 import com.google.android.accessibility.talkback.Pipeline;
 import com.google.android.accessibility.talkback.analytics.TalkBackAnalytics;
@@ -492,8 +491,6 @@ public class FocusProcessorForTapAndTouchExploration {
     }
     FocusTrace.setCaller("keyClick", "click the key under the finger");
     FocusTrace.logAction("keyClick", "focus the key", node.unwrap());
-    // TalkBack OV: for the next second, focus belongs to the keyboard.
-    KeyboardStickyGuard.onKeyClicked(node.unwrap());
     // Keep the focus on the key itself, so a following swipe continues from it inside the keyboard.
     if (!node.isAccessibilityFocused()) {
       node.performAction(AccessibilityNodeInfoCompat.ACTION_ACCESSIBILITY_FOCUS);

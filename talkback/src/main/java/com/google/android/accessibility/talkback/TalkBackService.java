@@ -121,7 +121,6 @@ import com.google.android.accessibility.talkback.actor.NumberAdjustor;
 import com.google.android.accessibility.talkback.actor.PassThroughModeActor;
 import com.google.android.accessibility.talkback.actor.FavoritesActor;
 import com.google.android.accessibility.talkback.utils.FocusTrace;
-import com.google.android.accessibility.talkback.utils.KeyboardStickyGuard;
 import com.google.android.accessibility.talkback.actor.ScreenReadActor;
 import com.google.android.accessibility.talkback.actor.WhereAmIActor;
 import com.google.android.accessibility.talkback.actor.SpeechRateAndPitchActor;
@@ -1022,9 +1021,6 @@ public class TalkBackService extends AccessibilityServiceCompat
     // TalkBack OV: an opt-in structural trace of what moves focus, and the sticky guard that keeps
     // focus in the keyboard right after a key click.
     FocusTrace.logEvent(event);
-    if (KeyboardStickyGuard.shouldPullBack(event) && KeyboardStickyGuard.pullBack()) {
-      FocusTrace.logNote("stickyGuard", "pulled focus back to the last key");
-    }
     int eventType = event.getEventType();
     // Plugin hooks: Jieshuo fires a registered function on window content changes while touch
     // exploration is in use, keyed by package name. Keep that shape exactly.

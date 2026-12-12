@@ -16,15 +16,24 @@
 
 package com.google.android.accessibility.talkback.utils;
 
+import android.content.ContentResolver;
+import android.content.ContentUris;
+import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
+import android.os.Build;
+import android.os.Environment;
+import android.provider.MediaStore;
 import android.view.accessibility.AccessibilityEvent;
 import android.view.accessibility.AccessibilityNodeInfo;
 import android.view.accessibility.AccessibilityWindowInfo;
 import androidx.core.content.FileProvider;
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
@@ -32,6 +41,7 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
+import org.checkerframework.checker.nullness.qual.Nullable;
 
 /**
  * TalkBack OV: an opt-in trace of what moves accessibility focus, written for diagnosing a focus
@@ -84,8 +94,30 @@ public final class FocusTrace {
   }
 
   /** The file the user shares, or null when tracing has not been started. */
-  public static File file() {
+  public static @Nullable File file() {
     return traceFile;
+  }
+
+  /**
+   * The trace file, looked up on disk when tracing is off. A trace recorded in an earlier session,
+   * or before the app restarted, is still there and still worth exporting.
+   */
+  private static @Nullable File resolveFile(Context context) {
+    if (traceFile != null && traceFile.exists()) {
+      return traceFile;
+    }
+    if (context == null) {
+      return null;
+    }
+    File external = context.getExternalFilesDir(null);
+    if (external != null) {
+      File candidate = new File(external, FILE_NAME);
+      if (candidate.exists()) {
+        return candidate;
+      }
+    }
+    File internal = new File(context.getFilesDir(), FILE_NAME);
+    return internal.exists() ? internal : null;
   }
 
   /** Records which of our own code is about to act, and what it means to do. */
@@ -155,14 +187,89 @@ public final class FocusTrace {
     append("note", "caller=" + tag + " action=" + what, null);
   }
 
+  /**
+   * Copies the trace into the public Downloads folder under its own name, so it can be found from
+   * any file app or messaging app without the share sheet.
+   *
+   * @return where it was written, for the user to read, or null when there was nothing to write or
+   *     the write failed
+   */
+  public static @Nullable String exportToDownloads(Context context) {
+    File source = resolveFile(context);
+    if (context == null || source == null || source.length() == 0) {
+      return null;
+    }
+    try {
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        ContentResolver resolver = context.getContentResolver();
+        Uri collection = MediaStore.Downloads.EXTERNAL_CONTENT_URI;
+        // Replace an older copy, so the name stays focus-trace.txt instead of a numbered sibling.
+        try (android.database.Cursor existing =
+            resolver.query(
+                collection,
+                new String[] {MediaStore.MediaColumns._ID},
+                MediaStore.MediaColumns.DISPLAY_NAME + "=?",
+                new String[] {FILE_NAME},
+                null)) {
+          while (existing != null && existing.moveToNext()) {
+            resolver.delete(
+                ContentUris.withAppendedId(collection, existing.getLong(0)), null, null);
+          }
+        }
+        ContentValues values = new ContentValues();
+        values.put(MediaStore.MediaColumns.DISPLAY_NAME, FILE_NAME);
+        values.put(MediaStore.MediaColumns.MIME_TYPE, "text/plain");
+        values.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
+        Uri target = resolver.insert(collection, values);
+        if (target == null) {
+          return null;
+        }
+        try (InputStream in = new FileInputStream(source);
+            OutputStream out = resolver.openOutputStream(target)) {
+          if (out == null) {
+            return null;
+          }
+          copy(in, out);
+        }
+        return "Downloads/" + FILE_NAME;
+      }
+      // Android 8 and 9: the public Downloads folder directly.
+      File downloads = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
+      if (downloads == null) {
+        return null;
+      }
+      if (!downloads.exists() && !downloads.mkdirs()) {
+        return null;
+      }
+      File target = new File(downloads, FILE_NAME);
+      try (InputStream in = new FileInputStream(source);
+          OutputStream out = new FileOutputStream(target, false)) {
+        copy(in, out);
+      }
+      return target.getAbsolutePath();
+    } catch (IOException | RuntimeException e) {
+      // Export is a convenience; a failure must never break the screen reader.
+      return null;
+    }
+  }
+
+  private static void copy(InputStream in, OutputStream out) throws IOException {
+    byte[] buffer = new byte[8 * 1024];
+    int read;
+    while ((read = in.read(buffer)) > 0) {
+      out.write(buffer, 0, read);
+    }
+  }
+
   /** Builds the share intent for the trace file, or null when there is nothing to share. */
   public static Intent shareIntent(Context context) {
-    if (context == null || traceFile == null || !traceFile.exists()) {
+    File source = resolveFile(context);
+    if (context == null || source == null) {
       return null;
     }
     Uri uri =
         FileProvider.getUriForFile(
-            context, context.getPackageName() + ".providers.FileProvider", traceFile);
+            context, context.getPackageName() + ".providers.FileProvider", source);
     Intent intent = new Intent(Intent.ACTION_SEND);
     intent.setType("text/plain");
     intent.putExtra(Intent.EXTRA_STREAM, uri);

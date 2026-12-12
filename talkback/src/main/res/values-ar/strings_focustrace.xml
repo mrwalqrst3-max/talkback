@@ -1,9 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="title_pref_focus_trace">تسجيل تتبع التركيز</string>
-    <string name="summary_pref_focus_trace">لتشخيص مشاكل التركيز. أعد إنتاج المشكلة في حقل فارغ بحروف تجريبية، ثم أوقف التسجيل وشارك ملف التتبع. يسجّل البنية فقط، ولا يسجّل أي نص.</string>
+    <string name="summary_pref_focus_trace">لتشخيص مشاكل التركيز. شغّله، وأعد إنتاج المشكلة في حقل فارغ بحروف تجريبية، ثم أوقفه: يُحفظ التتبع في مجلد التنزيلات باسم focus-trace.txt. يسجّل البنية فقط، ولا يسجّل أي نص.</string>
+    <string name="title_pref_focus_trace_export">حفظ تتبع التركيز في التنزيلات</string>
+    <string name="summary_pref_focus_trace_export">ينسخ التتبع إلى مجلد التنزيلات باسم focus-trace.txt، حيث يستطيع أي تطبيق ملفات أو رسائل إرساله</string>
     <string name="title_pref_focus_trace_share">مشاركة تتبع التركيز</string>
-    <string name="summary_pref_focus_trace_share">يرسل ملف التتبع لكي يُقرأ</string>
+    <string name="summary_pref_focus_trace_share">يفتح قائمة المشاركة مع ملف التتبع</string>
+    <string name="focus_trace_export_done">تم الحفظ في %1$s</string>
+    <string name="focus_trace_export_failed">لا يوجد تتبع لحفظه بعد. شغّل تسجيل تتبع التركيز، وأعد إنتاج المشكلة، ثم أوقفه وحاول مرة أخرى.</string>
     <string name="focus_trace_share_missing">لا يوجد تتبع بعد. شغّل تسجيل تتبع التركيز، وأعد إنتاج المشكلة، ثم عد إلى هنا.</string>
     <string name="focus_trace_share_title">مشاركة تتبع التركيز</string>
 </resources>

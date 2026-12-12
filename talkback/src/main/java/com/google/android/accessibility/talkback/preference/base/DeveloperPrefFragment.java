@@ -509,7 +509,7 @@ public class DeveloperPrefFragment extends TalkbackBaseFragment {
     return false;
   }
 
-  /** TalkBack OV: starts or stops the focus trace, and shares the file it wrote. */
+  /** TalkBack OV: starts or stops the focus trace, saves it to Downloads, and shares it. */
   private void initFocusTracePreferences() {
     Preference prefTrace = findPreference(getString(R.string.pref_focus_trace_key));
     if (prefTrace != null) {
@@ -517,6 +517,18 @@ public class DeveloperPrefFragment extends TalkbackBaseFragment {
           (preference, newValue) -> {
             boolean on = Boolean.TRUE.equals(newValue);
             FocusTrace.setEnabled(context, on);
+            if (!on) {
+              // Turning it off is the natural end of a recording: save it where he can find it.
+              saveTraceToDownloads();
+            }
+            return true;
+          });
+    }
+    Preference prefExport = findPreference(getString(R.string.pref_focus_trace_export_key));
+    if (prefExport != null) {
+      prefExport.setOnPreferenceClickListener(
+          preference -> {
+            saveTraceToDownloads();
             return true;
           });
     }
@@ -537,6 +549,16 @@ public class DeveloperPrefFragment extends TalkbackBaseFragment {
             return true;
           });
     }
+  }
+
+  /** TalkBack OV: writes the trace into Downloads and says where it went, or says there is none. */
+  private void saveTraceToDownloads() {
+    String where = FocusTrace.exportToDownloads(context);
+    String message =
+        where == null
+            ? getString(R.string.focus_trace_export_failed)
+            : getString(R.string.focus_trace_export_done, where);
+    Toast.makeText(context, message, Toast.LENGTH_LONG).show();
   }
 
   private static boolean isTouchExplorationEnabled(ContentResolver resolver) {

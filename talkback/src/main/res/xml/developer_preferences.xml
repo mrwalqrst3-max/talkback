@@ -6,6 +6,19 @@
       android:title="@string/title_pref_version_code"
       android:selectable="false"/>
   <com.google.android.accessibility.material.preference.AccessibilitySuiteSwitchPreference
+      android:defaultValue="@bool/pref_focus_trace_default"
+      android:key="@string/pref_focus_trace_key"
+      android:title="@string/title_pref_focus_trace"
+      android:summary="@string/summary_pref_focus_trace"/>
+  <com.google.android.accessibility.material.preference.AccessibilitySuitePreference
+      android:key="@string/pref_focus_trace_export_key"
+      android:title="@string/title_pref_focus_trace_export"
+      android:summary="@string/summary_pref_focus_trace_export"/>
+  <com.google.android.accessibility.material.preference.AccessibilitySuitePreference
+      android:key="@string/pref_focus_trace_share_key"
+      android:title="@string/title_pref_focus_trace_share"
+      android:summary="@string/summary_pref_focus_trace_share"/>
+  <com.google.android.accessibility.material.preference.AccessibilitySuiteSwitchPreference
       android:defaultValue="@bool/pref_diagnosis_mode_default"
       android:key="@string/pref_diagnosis_mode_key"
       android:title="@string/title_pref_diagnosis_mode"/>
@@ -49,15 +62,6 @@
       android:key="@string/pref_log_level_key"
       android:summary="%s"
       android:title="@string/title_pref_log_level"/>
-  <com.google.android.accessibility.material.preference.AccessibilitySuiteSwitchPreference
-      android:defaultValue="@bool/pref_focus_trace_default"
-      android:key="@string/pref_focus_trace_key"
-      android:title="@string/title_pref_focus_trace"
-      android:summary="@string/summary_pref_focus_trace"/>
-  <com.google.android.accessibility.material.preference.AccessibilitySuitePreference
-      android:key="@string/pref_focus_trace_share_key"
-      android:title="@string/title_pref_focus_trace_share"
-      android:summary="@string/summary_pref_focus_trace_share"/>
   <com.google.android.accessibility.material.preference.AccessibilitySuitePreference
       android:key="@string/pref_dump_a11y_event_key"
       android:title="@string/title_pref_dump_a11y_event"

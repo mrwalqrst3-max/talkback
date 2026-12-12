@@ -233,7 +233,10 @@ public class SoundAndVibrationFragment extends TalkbackBaseFragment {
       AudioManager audioManager =
           (AudioManager) getActivity().getSystemService(Context.AUDIO_SERVICE);
       sliderPreference.setMax(audioManager.getStreamMaxVolume(AudioManager.STREAM_ACCESSIBILITY));
-      sliderPreference.setMin(audioManager.getStreamMinVolume(AudioManager.STREAM_ACCESSIBILITY));
+      // TalkBack OV: getStreamMinVolume needs API 28.
+      if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
+        sliderPreference.setMin(audioManager.getStreamMinVolume(AudioManager.STREAM_ACCESSIBILITY));
+      }
       sliderPreference.setValue(audioManager.getStreamVolume(AudioManager.STREAM_ACCESSIBILITY));
       sliderPreference.setOnPreferenceChangeListener(
           (preference1, newValue) -> {

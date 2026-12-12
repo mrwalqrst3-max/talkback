@@ -70,7 +70,11 @@ public class VolumeAdjustor {
       }
     }
     int maxVolume = Math.max(audioManager.getStreamMaxVolume(streamTypeToAdjust), 1);
-    int minVolume = Math.max(audioManager.getStreamMinVolume(streamTypeToAdjust), 1);
+    // TalkBack OV: getStreamMinVolume needs API 28; below it the stream simply starts at zero.
+    int minVolume =
+        android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P
+            ? Math.max(audioManager.getStreamMinVolume(streamTypeToAdjust), 1)
+            : 1;
     int currentVolume = audioManager.getStreamVolume(streamTypeToAdjust);
 
     if ((maxVolume <= minVolume)
@@ -95,7 +99,11 @@ public class VolumeAdjustor {
       return;
     }
     int maxVolume = Math.max(audioManager.getStreamMaxVolume(STREAM_ACCESSIBILITY), 1);
-    int minVolume = Math.max(audioManager.getStreamMinVolume(STREAM_ACCESSIBILITY), 1);
+    // TalkBack OV: getStreamMinVolume needs API 28.
+    int minVolume =
+        android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P
+            ? Math.max(audioManager.getStreamMinVolume(STREAM_ACCESSIBILITY), 1)
+            : 1;
     int currentVolume = audioManager.getStreamVolume(STREAM_ACCESSIBILITY);
     if (maxVolume <= minVolume) {
       return;

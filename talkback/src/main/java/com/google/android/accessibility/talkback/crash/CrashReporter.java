@@ -131,7 +131,11 @@ public final class CrashReporter {
       android.content.pm.PackageInfo info =
           context.getPackageManager().getPackageInfo(context.getPackageName(), 0);
       report.append("version: ").append(info.versionName).append('\n');
-      report.append("version code: ").append(info.getLongVersionCode()).append('\n');
+      // TalkBack OV: getLongVersionCode needs API 28, and this is the crash reporter itself, so it
+      // must not throw on the older phones we still support.
+      long versionCode =
+          Build.VERSION.SDK_INT >= Build.VERSION_CODES.P ? info.getLongVersionCode() : info.versionCode;
+      report.append("version code: ").append(versionCode).append('\n');
     } catch (Throwable e) {
       report.append("version: unknown\n");
     }

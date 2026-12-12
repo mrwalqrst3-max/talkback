@@ -36,6 +36,8 @@ public class TalkBackApplication extends SplitCompatApplication {
   public void onCreate() {
     super.onCreate();
 
+    com.google.android.accessibility.talkback.plugins.PluginRuntime.initialize(this);
+
     FormFactorUtils.initialize(this);
     PackageNameProvider.initialize(this);
     TrainingActivityInterfaceInjector.initialize(

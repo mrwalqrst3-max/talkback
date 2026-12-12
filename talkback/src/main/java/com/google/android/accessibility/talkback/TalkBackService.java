@@ -1010,6 +1010,14 @@ public class TalkBackService extends AccessibilityServiceCompat
     Performance perf = Performance.getInstance();
     EventId eventId = perf.onEventReceived(event);
     int eventType = event.getEventType();
+    // Plugin hooks: Jieshuo fires a registered function on window content changes while touch
+    // exploration is in use, keyed by package name. Keep that shape exactly.
+    if (eventType == AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED
+        && isTouchInteracting
+        && event.getPackageName() != null) {
+      com.google.android.accessibility.talkback.plugins.PluginRuntime.dispatchEventHook(
+          event.getPackageName().toString());
+    }
     if (eventType == AccessibilityEvent.TYPE_TOUCH_INTERACTION_START) {
       // TODO: Could move the logic of TOUCH_INTERACTION related event handling out of
       // TalkBackService, and concentrated in a dedicated module such as ?

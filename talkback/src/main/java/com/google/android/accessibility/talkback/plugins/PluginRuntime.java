@@ -62,6 +62,22 @@ public final class PluginRuntime {
     return host;
   }
 
+  private static long lastHookDispatchAt = 0L;
+
+  /** Fires a plugin's registered hook for one package, throttled so a busy window cannot flood it. */
+  public static void dispatchEventHook(String packageName) {
+    final JieshuoServiceFacade current = facade;
+    if (current == null || packageName == null || !current.hasEventHook(packageName)) {
+      return;
+    }
+    long now = android.os.SystemClock.uptimeMillis();
+    if (now - lastHookDispatchAt < 500L) {
+      return;
+    }
+    lastHookDispatchAt = now;
+    current.dispatchEventHook(packageName);
+  }
+
   /** Drops the cached Lua state of one plugin, so the next run picks up an edit. */
   public static synchronized void clearState(String pluginName) {
     File dir = new File(new PluginManager(appContext).pluginsDir(), pluginName);

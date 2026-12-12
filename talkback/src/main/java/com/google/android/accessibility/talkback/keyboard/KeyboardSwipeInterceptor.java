@@ -99,7 +99,7 @@ public final class KeyboardSwipeInterceptor {
   public static boolean clickFocusedKey(AccessibilityService service) {
     // The key that has the focus right now wins: he may have moved it since our last swipe. Only
     // when the keyboard has no focused node do we fall back to the key we remember.
-    AccessibilityNodeInfo key = focusedKeyInKeyboard(service);
+    AccessibilityNodeInfo key = focusedKey(service);
     if (key == null) {
       key = lastKeyNode;
       if (key == null || SystemClock.uptimeMillis() - lastKeyAt > MEMORY_MS) {
@@ -119,7 +119,7 @@ public final class KeyboardSwipeInterceptor {
   }
 
   /** The node that has accessibility focus inside the keyboard window, or null. */
-  private static @Nullable AccessibilityNodeInfo focusedKeyInKeyboard(AccessibilityService service) {
+  public static @Nullable AccessibilityNodeInfo focusedKey(AccessibilityService service) {
     if (service == null) {
       return null;
     }
@@ -224,6 +224,81 @@ public final class KeyboardSwipeInterceptor {
     FocusTrace.logAction("swipeIntercept", forward ? "next key" : "previous key", target);
     rememberKey(target);
     return AccessibilityNodeInfoCompat.wrap(target);
+  }
+
+  /**
+   * The key a swipe should go to, taken from the keyboard window's own tree.
+   *
+   * <p>This is the search space question answered the narrow way: the keys are read from the
+   * input-method window only, ordered the way they look, and the step wraps inside that list. A
+   * traversal that searched from the pivot instead could walk out of the keyboard into an overlay
+   * window, which is what the only-ours trace shows happening on every other swipe.
+   *
+   * @return the key to focus, or null when there is no keyboard, no keys, or the swipe is the one
+   *     that leaves the keyboard from its action key
+   */
+  public static @Nullable AccessibilityNodeInfoCompat keyAfter(
+      AccessibilityService service, @Nullable AccessibilityNodeInfoCompat pivot, boolean forward) {
+    if (service == null) {
+      return null;
+    }
+    for (AccessibilityWindowInfo window : service.getWindows()) {
+      if (window == null || window.getType() != AccessibilityWindowInfo.TYPE_INPUT_METHOD) {
+        continue;
+      }
+      AccessibilityNodeInfo root = window.getRoot();
+      if (root == null) {
+        return null;
+      }
+      List<AccessibilityNodeInfo> keys = new ArrayList<>();
+      collectKeys(root, keys, 0);
+      if (keys.isEmpty()) {
+        collectFocusable(root, keys, 0);
+      }
+      if (keys.isEmpty()) {
+        return null;
+      }
+      List<Integer> order = KeyboardKeyOrder.order(boundsOf(keys));
+      List<AccessibilityNodeInfo> ordered = new ArrayList<>(keys.size());
+      for (int index : order) {
+        ordered.add(keys.get(index));
+      }
+      int base = pivot == null ? -1 : indexOfBounds(ordered, pivot.unwrap());
+      int targetIndex;
+      if (base >= 0 && KeyboardKeyOrder.isImeActionId(viewIdOf(ordered.get(base)))) {
+        targetIndex = KeyboardKeyOrder.step(ordered.size(), base, forward);
+        if (targetIndex < 0) {
+          FocusTrace.setCaller("keyboardNav", "leaving the keyboard from the action key");
+          return null;
+        }
+      } else {
+        targetIndex = KeyboardKeyOrder.stepWrapping(ordered.size(), base, forward);
+      }
+      if (targetIndex < 0 || targetIndex >= ordered.size()) {
+        return null;
+      }
+      AccessibilityNodeInfo target = ordered.get(targetIndex);
+      rememberKey(target);
+      return AccessibilityNodeInfoCompat.wrap(target);
+    }
+    return null;
+  }
+
+  /** The key that holds the accessibility focus, as a compat node, or null. */
+  public static @Nullable AccessibilityNodeInfoCompat focusedKeyCompat(AccessibilityService service) {
+    AccessibilityNodeInfo key = focusedKey(service);
+    return key == null ? null : AccessibilityNodeInfoCompat.wrap(key);
+  }
+
+  /**
+   * Whether a keyboard is on screen and holds the accessibility focus right now.
+   *
+   * <p>Used instead of trusting the navigation pivot: the keyboard redraws its keys on every press,
+   * so the node TalkBack hands us as a pivot can be stale, and the keyboard branch would then be
+   * skipped even though the user is typing on a key.
+   */
+  public static boolean keyboardHoldsFocus(AccessibilityService service) {
+    return focusedKey(service) != null;
   }
 
   /** Whether a node is the keyboard's action key, the one a swipe leaves the keyboard from. */

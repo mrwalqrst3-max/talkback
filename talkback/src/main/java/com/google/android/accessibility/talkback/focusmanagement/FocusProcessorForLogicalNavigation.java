@@ -537,8 +537,12 @@ public class FocusProcessorForLogicalNavigation {
     }
     // TalkBack OV: inside a keyboard the focus moves key to key, the way it moves between any other
     // items on screen, so a swipe keeps the focus in the keyboard instead of jumping into the app.
-    if (isInKeyboardWindow(pivot)
-        && navigationAction.searchDirection != TraversalStrategy.SEARCH_FOCUS_UNKNOWN
+    // TalkBack OV: the keyboard branch runs when the pivot is in a keyboard, and also when the
+    // keyboard holds the accessibility focus even though the pivot is something else. The keyboard
+    // redraws its keys on every press, so the pivot TalkBack hands us can be a stale node or the
+    // root of the app window, and the branch used to be skipped in exactly that case.
+    if (navigationAction.searchDirection != TraversalStrategy.SEARCH_FOCUS_UNKNOWN
+        && (isInKeyboardWindow(pivot) || KeyboardSwipeInterceptor.keyboardHoldsFocus(service))
         && navigateWithinKeyboard(pivot, navigationAction, eventId)) {
       return true;
     }
@@ -573,54 +577,30 @@ public class FocusProcessorForLogicalNavigation {
       @NonNull NavigationAction navigationAction,
       @Nullable EventId eventId) {
     FocusTrace.setCaller("keyboardNav", "swipe between keys");
-    AccessibilityNodeInfoCompat root = AccessibilityNodeInfoUtils.getRoot(pivot);
-    if (root == null) {
+    int logicalDirection =
+        TraversalStrategyUtils.getLogicalDirection(
+            navigationAction.searchDirection, WindowUtils.isScreenLayoutRTL(service));
+    boolean forward = logicalDirection == TraversalStrategy.SEARCH_FOCUS_FORWARD;
+    // TalkBack OV: the next key comes from the keyboard window's own tree, ordered the way the keys
+    // look. Searching from the pivot let the traversal step out of the keyboard into an overlay
+    // window, which the only-ours trace shows happening on every other swipe.
+    AccessibilityNodeInfoCompat base = KeyboardSwipeInterceptor.focusedKeyCompat(service);
+    if (base == null) {
+      base = pivot;
+    }
+    AccessibilityNodeInfoCompat nextKey = KeyboardSwipeInterceptor.keyAfter(service, base, forward);
+    if (nextKey != null && !nextKey.equals(base)) {
+      return setAccessibilityFocusInternal(nextKey, navigationAction, eventId);
+    }
+    if (KeyboardSwipeInterceptor.isImeActionKey(base)) {
+      // Past the action key the swipe leaves the keyboard, the way Google's does.
+      FocusTrace.setCaller("keyboardNav", "leaving the keyboard from the action key");
       return false;
     }
-    @TraversalStrategy.SearchDirection int direction = navigationAction.searchDirection;
-    TraversalStrategy strategy =
-        TraversalStrategyUtils.getTraversalStrategy(root, focusFinder, direction);
-    // TalkBack OV: a keyboard can hand us its container instead of a key, and then a search for a
-    // clickable node from the container finds nothing and the swipe would leave the keyboard. When
-    // the pivot is not a key itself, go to the first key inside the keyboard first.
-    if (!pivot.isClickable()) {
-      AccessibilityNodeInfoCompat firstKey =
-          TraversalStrategyUtils.searchFocus(
-              strategy, root, direction, AccessibilityNodeInfoUtils.FILTER_CLICKABLE);
-      if (firstKey != null && !firstKey.equals(root)) {
-        return setAccessibilityFocusInternal(firstKey, navigationAction, eventId);
-      }
-    }
-    AccessibilityNodeInfoCompat target =
-        TraversalStrategyUtils.searchFocus(
-            strategy, pivot, direction, AccessibilityNodeInfoUtils.FILTER_CLICKABLE);
-    if (target == null) {
-      // TalkBack OV: at the end of the keyboard, wrap around inside it instead of leaving it.
-      target =
-          TraversalStrategyUtils.searchFocus(
-              strategy, root, direction, AccessibilityNodeInfoUtils.FILTER_CLICKABLE);
-    }
-    if (target == null || target.equals(pivot)) {
-      if (KeyboardSwipeInterceptor.isImeActionKey(pivot)) {
-        // Past the keyboard's action key the swipe leaves the keyboard, the way Google's does.
-        FocusTrace.setCaller("keyboardNav", "leaving the keyboard from the action key");
-        return false;
-      }
-      // TalkBack OV: at the edge of the keyboard, wrap to its other end. Returning false here used
-      // to hand the swipe to the normal cross-window navigation, which walked the focus out of the
-      // input-method window, and leaving that window is what closes the keyboard.
-      AccessibilityNodeInfoCompat wrapped =
-          KeyboardSwipeInterceptor.keyAtEnd(
-              service, /* first= */ direction == TraversalStrategy.SEARCH_FOCUS_FORWARD);
-      if (wrapped != null && !wrapped.equals(pivot)) {
-        return setAccessibilityFocusInternal(wrapped, navigationAction, eventId);
-      }
-      // Even a keyboard with a single key keeps the focus: consume the swipe and stay where we are.
-      FocusTrace.setCaller("keyboardNav", "edge of the keyboard, staying on the key");
-      FocusTrace.logNote("keyboardNav", "edge of the keyboard, staying on the key");
-      return true;
-    }
-    return setAccessibilityFocusInternal(target, navigationAction, eventId);
+    // No key to go to, and not the way out: hold the focus where it is. A swipe must never walk the
+    // focus out of an input-method window, because leaving it is what closes the keyboard.
+    FocusTrace.logNote("keyboardNav", "edge of the keyboard, staying on the key");
+    return true;
   }
 
   /**

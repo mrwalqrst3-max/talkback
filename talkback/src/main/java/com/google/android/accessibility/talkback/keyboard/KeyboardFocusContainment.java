@@ -91,7 +91,8 @@ public final class KeyboardFocusContainment {
     if (SystemClock.uptimeMillis() - lastKeyAt > HOLD_MS) {
       return false;
     }
-    AccessibilityWindowInfo eventWindow = event.getWindow();
+    AccessibilityNodeInfo source = event.getSource();
+    AccessibilityWindowInfo eventWindow = source == null ? null : source.getWindow();
     if (eventWindow != null && eventWindow.getType() == AccessibilityWindowInfo.TYPE_INPUT_METHOD) {
       // The focus is moving inside the keyboard itself: nothing to do.
       return false;

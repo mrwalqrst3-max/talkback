@@ -1015,7 +1015,6 @@ public class TalkBackService extends AccessibilityServiceCompat
     return (diff & screenConfigFlags) != 0;
   }
 
-  @Override
   /** TalkBack OV: whether a node lives in a keyboard window. */
   private boolean isInInputMethodWindow(@Nullable AccessibilityNodeInfo node) {
     if (node == null) {
@@ -1026,6 +1025,7 @@ public class TalkBackService extends AccessibilityServiceCompat
         && window.getType() == android.view.accessibility.AccessibilityWindowInfo.TYPE_INPUT_METHOD;
   }
 
+  @Override
   public void onAccessibilityEvent(AccessibilityEvent event) {
     Performance perf = Performance.getInstance();
     EventId eventId = perf.onEventReceived(event);

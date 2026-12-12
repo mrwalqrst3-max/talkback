@@ -34,16 +34,23 @@ import com.google.android.libraries.accessibility.utils.log.LogUtils;
 public final class ResponseSpeed {
   private static final String TAG = "ResponseSpeed";
 
+  /**
+   * The shortest multi-tap window any level may use. A shorter window makes a double tap impossible
+   * to perform: the second tap lands after the window and is read as a new touch, which loses the
+   * focus and activates nothing. The touch and typing delays may be short, this one may not.
+   */
+  public static final int MULTI_TAP_FLOOR_MS = 300;
+
   /** One response speed level and the timing values it applies, in milliseconds. */
   public enum Level {
     FASTEST("fastest", /* touchFocusTimeoutMs= */ 150, /* typingFocusTimeoutMs= */ 150,
-        /* multiTapTimeoutMs= */ 150),
+        /* multiTapTimeoutMs= */ MULTI_TAP_FLOOR_MS),
     FAST("fast", /* touchFocusTimeoutMs= */ 200, /* typingFocusTimeoutMs= */ 200,
-        /* multiTapTimeoutMs= */ 200),
+        /* multiTapTimeoutMs= */ MULTI_TAP_FLOOR_MS),
     NORMAL("normal", /* touchFocusTimeoutMs= */ 250, /* typingFocusTimeoutMs= */ 250,
-        /* multiTapTimeoutMs= */ 250),
+        /* multiTapTimeoutMs= */ MULTI_TAP_FLOOR_MS),
     RELAXED("relaxed", /* touchFocusTimeoutMs= */ 300, /* typingFocusTimeoutMs= */ 250,
-        /* multiTapTimeoutMs= */ 300);
+        /* multiTapTimeoutMs= */ 350);
 
     private final String value;
     private final int touchFocusTimeoutMs;
@@ -109,7 +116,8 @@ public final class ResponseSpeed {
     writeTimeout(prefs, res, R.string.pref_touch_focus_time_out_key, level.getTouchFocusTimeoutMs());
     writeTimeout(
         prefs, res, R.string.pref_typing_focus_time_out_key, level.getTypingFocusTimeoutMs());
-    GestureConfiguration.setMultiTapTimeoutMs(level.getMultiTapTimeoutMs());
+    GestureConfiguration.setMultiTapTimeoutMs(
+        Math.max(MULTI_TAP_FLOOR_MS, level.getMultiTapTimeoutMs()));
     // Devices below Android 13 do not read the two preferences above; they use this delay instead.
     // TalkBack subtracts 50 ms from the stored value to cover IPC overhead, so do the same here.
     GestureConfiguration.setLegacyTouchDelayMs(Math.max(0, level.getTouchFocusTimeoutMs() - 50));

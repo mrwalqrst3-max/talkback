@@ -16,4 +16,5 @@
         <item>normal</item>
         <item>relaxed</item>
     </string-array>
+    <string name="summary_pref_response_speed">%s: how fast TalkBack answers a touch and a key press. The double-tap window stays long enough to tap twice.</string>
 </resources>

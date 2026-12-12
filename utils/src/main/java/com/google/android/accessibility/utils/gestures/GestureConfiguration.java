@@ -34,7 +34,8 @@ public final class GestureConfiguration {
 
   /** Sets the multi-tap window in milliseconds, or 0 to use the platform default. */
   public static void setMultiTapTimeoutMs(int timeoutMs) {
-    multiTapTimeoutOverrideMs = Math.max(0, timeoutMs);
+    // A window shorter than this makes a double tap impossible, so it is never used.
+    multiTapTimeoutOverrideMs = timeoutMs <= 0 ? 0 : Math.max(250, timeoutMs);
   }
 
   /** Returns the multi-tap window in milliseconds. */

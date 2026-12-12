@@ -8,4 +8,5 @@
         <item>عادي</item>
         <item>بطيء</item>
     </string-array>
+    <string name="summary_pref_response_speed">%s: مدى سرعة استجابة TalkBack للمس وللضغط على المفاتيح. تبقى نافذة النقر المزدوج طويلة بما يكفي للنقر مرتين.</string>
 </resources>

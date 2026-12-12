@@ -99,7 +99,7 @@ public final class FocusTrace {
     return "build="
         + BuildConfig.BUILD_NUMBER
         + " version="
-        + BuildConfig.VERSION_NAME
+        + versionName(context)
         + " containment="
         + switchState(
             context,
@@ -112,6 +112,17 @@ public final class FocusTrace {
         + Build.VERSION.SDK_INT
         + " device="
         + Build.MODEL;
+  }
+
+  /** The version string of the installed app, which carries the build's timestamp. */
+  private static String versionName(Context context) {
+    try {
+      String name =
+          context.getPackageManager().getPackageInfo(context.getPackageName(), 0).versionName;
+      return name == null ? "?" : name;
+    } catch (Exception e) {
+      return "?";
+    }
   }
 
   /** Whether one of our developer switches is on. */

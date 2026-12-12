@@ -34,5 +34,7 @@ android {
     defaultConfig {
         buildConfigField("String", "APPLICATION_ID", '"' + talkbackApplicationId + '"')
         buildConfigField("String", "GEMINI_API_KEY", "\"\"")
+        // TalkBack OV: the CI run number, so every trace file can name the build it came from.
+        buildConfigField("String", "BUILD_NUMBER", '"' + (project.findProperty("buildNumber") ?: "local") + '"')
     }
 }

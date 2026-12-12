@@ -251,4 +251,29 @@
         android:key="@string/pref_show_context_menu_screen_contents_setting_key"
         android:title="@string/title_screen_contents"
         android:summary="@string/summary_screen_contents"/>
+    <com.google.android.accessibility.material.preference.AccessibilitySuiteSwitchPreference
+        android:defaultValue="@bool/pref_show_context_menu_copy_text_default"
+        android:key="@string/pref_show_context_menu_copy_text_setting_key"
+        android:title="@string/title_copy_text"
+        android:summary="@string/summary_copy_text"/>
+    <com.google.android.accessibility.material.preference.AccessibilitySuiteSwitchPreference
+        android:defaultValue="@bool/pref_show_context_menu_add_favorite_default"
+        android:key="@string/pref_show_context_menu_add_favorite_setting_key"
+        android:title="@string/title_add_favorite"
+        android:summary="@string/summary_add_favorite"/>
+    <com.google.android.accessibility.material.preference.AccessibilitySuiteSwitchPreference
+        android:defaultValue="@bool/pref_show_context_menu_favorites_default"
+        android:key="@string/pref_show_context_menu_favorites_setting_key"
+        android:title="@string/title_favorites"
+        android:summary="@string/summary_favorites"/>
+    <com.google.android.accessibility.material.preference.AccessibilitySuiteSwitchPreference
+        android:defaultValue="@bool/pref_show_context_menu_clipboard_history_default"
+        android:key="@string/pref_show_context_menu_clipboard_history_setting_key"
+        android:title="@string/title_clipboard_history"
+        android:summary="@string/summary_clipboard_history"/>
+    <com.google.android.accessibility.material.preference.AccessibilitySuiteSwitchPreference
+        android:defaultValue="@bool/pref_clipboard_history_record_everything_default"
+        android:key="@string/pref_clipboard_history_record_everything_setting_key"
+        android:title="@string/title_clipboard_record_everything"
+        android:summary="@string/summary_clipboard_record_everything"/>
 </PreferenceScreen>

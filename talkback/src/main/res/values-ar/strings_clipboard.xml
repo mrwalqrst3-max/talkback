@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="title_copy_text">نسخ النص</string>
+    <string name="summary_copy_text">‏نسخ نص العنصر الذي عليه المؤشر إلى الحافظة</string>
+    <string name="copy_text_done">تم النسخ</string>
+    <string name="title_clipboard_history">سجل الحافظة</string>
+    <string name="summary_clipboard_history">‏الاحتفاظ بالنص الذي نسخه توك باك لكي تنسخه مجددًا</string>
+    <string name="clipboard_history_empty">لم يتم نسخ أي شيء بعد</string>
+    <string name="clipboard_history_clear">مسح السجل</string>
+    <string name="title_clipboard_record_everything">تسجيل كل نسخ</string>
+    <string name="summary_clipboard_record_everything">‏الاحتفاظ أيضًا بالنسخ التي يقوم بها توك باك لوحده، مثل آخر عبارة قرأها أو شجرة شاشة نسخها. إذا كان متوقفًا فلن يُحفظ إلا النص الذي تختار نسخه.</string>
+</resources>

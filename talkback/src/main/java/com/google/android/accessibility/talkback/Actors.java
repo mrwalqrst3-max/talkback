@@ -94,6 +94,7 @@ import com.google.android.accessibility.talkback.actor.NodeActionPerformer;
 import com.google.android.accessibility.talkback.actor.NumberAdjustor;
 import com.google.android.accessibility.talkback.actor.PassThroughModeActor;
 import com.google.android.accessibility.talkback.actor.ScreenReadActor;
+import com.google.android.accessibility.talkback.actor.FavoritesActor;
 import com.google.android.accessibility.talkback.actor.WhereAmIActor;
 import com.google.android.accessibility.talkback.actor.SpeechRateAndPitchActor;
 import com.google.android.accessibility.talkback.actor.SystemActionPerformer;
@@ -148,6 +149,7 @@ class Actors {
   private final SpeechControllerImpl speaker;
   private final FullScreenReadActor continuousReader;
   private final ScreenReadActor screenReader;
+  private final FavoritesActor favorites;
   private final WhereAmIActor whereAmI;
   private final FeedbackController soundAndVibration;
   private final AutoScrollActor scroller;
@@ -217,6 +219,7 @@ class Actors {
       BrailleDisplayActor brailleDisplayActor,
       InputDeviceMonitor inputDeviceMonitor,
       ScreenReadActor screenReader,
+      FavoritesActor favoritesActor,
       WhereAmIActor whereAmIActor) {
     this.context = context;
     this.analytics = analytics;
@@ -252,6 +255,7 @@ class Actors {
     this.brailleDisplayActor = brailleDisplayActor;
     this.inputDeviceMonitor = inputDeviceMonitor;
     this.screenReader = screenReader;
+    this.favorites = favoritesActor;
     this.whereAmI = whereAmIActor;
 
     actorState =
@@ -271,6 +275,7 @@ class Actors {
             universalSearchActor.state,
             editor.state,
             screenReader.state,
+            favorites.state,
             whereAmI.state);
     // Focuser stores some actor-state in ActorState, because focuser does not use that state
     // internally, only for communication to interpreters.
@@ -295,6 +300,7 @@ class Actors {
     dimmer.setPipeline(pipelineFeedbackReturner);
     continuousReader.setPipeline(pipelineFeedbackReturner);
     screenReader.setPipeline(pipelineFeedbackReturner);
+    favorites.setPipeline(pipelineFeedbackReturner);
     whereAmI.setPipeline(pipelineFeedbackReturner);
     directionNavigator.setPipeline(pipelineFeedbackReturner);
     editor.setPipeline(pipelineFeedbackReturner);

@@ -138,6 +138,10 @@ public class TalkbackMenuProcessor {
     addItemOrSubMenuForCurrentNode(
         menu, R.id.text_formatting, R.string.title_text_formatting_menu, ORDER_TEXT_FORMATTING);
 
+    // TalkBack OV: copy the text of the item you are on.
+    addItemOrSubMenuForCurrentNode(
+        menu, R.id.copy_text_menu, R.string.title_copy_text, ORDER_TEXT_FORMATTING);
+
     // Read From & Last Phrase Spoken & screen search at context_menu.xml
     addContextMenuXmlMenu(menu);
 
@@ -191,6 +195,13 @@ public class TalkbackMenuProcessor {
     setSkipRefocusAndWindowAnnounce(menu, R.id.read_screen_literal, true);
     setMenuItemDeferredType(menu, R.id.where_am_i, DeferredType.ACCESSIBILITY_FOCUS_RECEIVED);
     setSkipRefocusAndWindowAnnounce(menu, R.id.where_am_i, true);
+    // TalkBack OV: favourites and the clipboard history.
+    setMenuItemDeferredType(menu, R.id.add_favorite, DeferredType.ACCESSIBILITY_FOCUS_RECEIVED);
+    setSkipRefocusAndWindowAnnounce(menu, R.id.add_favorite, true);
+    setMenuItemDeferredType(menu, R.id.favorites_list, DeferredType.ACCESSIBILITY_FOCUS_RECEIVED);
+    setSkipRefocusAndWindowAnnounce(menu, R.id.favorites_list, true);
+    setMenuItemDeferredType(menu, R.id.clipboard_history, DeferredType.ACCESSIBILITY_FOCUS_RECEIVED);
+    setSkipRefocusAndWindowAnnounce(menu, R.id.clipboard_history, true);
     setSkipRefocusAndWindowAnnounce(menu, R.id.audio_ducking, true);
     setSkipRefocusAndWindowAnnounce(menu, R.id.sound_feedback, true);
     setSkipRefocusAndWindowAnnounce(menu, R.id.vibration_feedback, true);
@@ -280,6 +291,21 @@ public class TalkbackMenuProcessor {
         R.string.pref_show_context_menu_where_am_i_setting_key,
         R.bool.pref_show_context_menu_where_am_i_default)) {
       menu.removeItem(R.id.where_am_i);
+    }
+    if (!showMenuItem(
+        R.string.pref_show_context_menu_add_favorite_setting_key,
+        R.bool.pref_show_context_menu_add_favorite_default)) {
+      menu.removeItem(R.id.add_favorite);
+    }
+    if (!showMenuItem(
+        R.string.pref_show_context_menu_favorites_setting_key,
+        R.bool.pref_show_context_menu_favorites_default)) {
+      menu.removeItem(R.id.favorites_list);
+    }
+    if (!showMenuItem(
+        R.string.pref_show_context_menu_clipboard_history_setting_key,
+        R.bool.pref_show_context_menu_clipboard_history_default)) {
+      menu.removeItem(R.id.clipboard_history);
     }
 
     // Removes voice command if phone is locked, Setup Wizard doesn't complete or uncheck show item,

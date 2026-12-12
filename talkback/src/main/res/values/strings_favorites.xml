@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ported from the TalkBack OV fork (Apache 2.0): favourites. -->
+<resources>
+    <string name="pref_show_context_menu_add_favorite_setting_key" translatable="false">pref_add_favorite_menu_setting_key</string>
+    <string name="pref_show_context_menu_favorites_setting_key" translatable="false">pref_favorites_list_menu_setting_key</string>
+    <bool name="pref_show_context_menu_add_favorite_default">true</bool>
+    <bool name="pref_show_context_menu_favorites_default">true</bool>
+    <string name="favorites_added">Added to favourites.</string>
+    <string name="favorites_cancel">Cancel</string>
+    <string name="favorites_copied">Copied. Paste it in the field.</string>
+    <string name="favorites_delete">Delete</string>
+    <string name="favorites_edit_title">Edit favourite</string>
+    <string name="favorites_edited">Favourite changed.</string>
+    <string name="favorites_empty">No favourites yet.</string>
+    <string name="favorites_empty_edit">A favourite cannot be empty.</string>
+    <string name="favorites_moved_to_front">Moved to the top of favourites.</string>
+    <string name="favorites_no_text">This item has no text to save.</string>
+    <string name="favorites_pasted">Pasted.</string>
+    <string name="favorites_removed">Removed from favourites.</string>
+    <string name="favorites_save">Save</string>
+    <string name="title_favorites">Favourites</string>
+</resources>

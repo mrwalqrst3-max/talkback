@@ -119,6 +119,7 @@ import com.google.android.accessibility.talkback.actor.LanguageActor;
 import com.google.android.accessibility.talkback.actor.NodeActionPerformer;
 import com.google.android.accessibility.talkback.actor.NumberAdjustor;
 import com.google.android.accessibility.talkback.actor.PassThroughModeActor;
+import com.google.android.accessibility.talkback.actor.FavoritesActor;
 import com.google.android.accessibility.talkback.actor.ScreenReadActor;
 import com.google.android.accessibility.talkback.actor.WhereAmIActor;
 import com.google.android.accessibility.talkback.actor.SpeechRateAndPitchActor;
@@ -610,6 +611,7 @@ public class TalkBackService extends AccessibilityServiceCompat
   private DirectionNavigationActor.StateReader directionNavigationActorStateReader;
   private FullScreenReadActor fullScreenReadActor;
   private ScreenReadActor screenReadActor;
+  private FavoritesActor favoritesActor;
   private WhereAmIActor whereAmIActor;
   private GeminiActor geminiActor;
   private EditTextActionHistory editTextActionHistory;
@@ -1910,6 +1912,7 @@ public class TalkBackService extends AccessibilityServiceCompat
         new FullScreenReadActor(
             accessibilityFocusMonitor, this, speechController, screenStateMonitor.state);
     screenReadActor = new ScreenReadActor(this);
+    favoritesActor = new FavoritesActor(this);
     whereAmIActor = new WhereAmIActor(this);
     dimScreenController =
         new DimScreenActor(this, universalSearchActor, gestureShortcutMapping, dimScreenNotifier);
@@ -2043,6 +2046,7 @@ public class TalkBackService extends AccessibilityServiceCompat
                 new BrailleDisplayActor(() -> brailleDisplay),
                 inputDeviceMonitor,
                 screenReadActor,
+                favoritesActor,
                 whereAmIActor),
             proximitySensorMonitor,
             speechController,
@@ -2484,6 +2488,11 @@ public class TalkBackService extends AccessibilityServiceCompat
           .apply();
     }
     compositor.setUserPreferredLanguage(locale);
+  }
+
+  /** TalkBack OV: the favourites, which the favourites screen is a view over. */
+  public FavoritesActor getFavoritesActor() {
+    return favoritesActor;
   }
 
   /** TalkBack OV: the "where am I" actor, used by the TalkBack menu. */

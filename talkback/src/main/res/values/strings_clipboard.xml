@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ported from the Backtalk fork (Apache 2.0): clipboard history and copy text. -->
+<resources>
+    <string name="pref_show_context_menu_copy_text_setting_key" translatable="false">pref_copy_text_menu_setting_key</string>
+    <string name="pref_show_context_menu_clipboard_history_setting_key" translatable="false">pref_clipboard_history_menu_setting_key</string>
+    <string name="pref_clipboard_history_record_everything_setting_key" translatable="false">pref_clipboard_history_record_everything_setting_key</string>
+    <bool name="pref_show_context_menu_copy_text_default">true</bool>
+    <bool name="pref_show_context_menu_clipboard_history_default">true</bool>
+    <bool name="pref_clipboard_history_record_everything_default">false</bool>
+    <string name="title_copy_text">Copy text</string>
+    <string name="summary_copy_text">Copy the text of the item you are on to the clipboard</string>
+    <string name="copy_text_done">Copied</string>
+    <string name="title_clipboard_history">Clipboard history</string>
+    <string name="summary_clipboard_history">Keep the text TalkBack OV copied, so you can copy it again</string>
+    <string name="clipboard_history_empty">Nothing copied yet</string>
+    <string name="clipboard_history_clear">Clear history</string>
+    <string name="title_clipboard_record_everything">Record every copy</string>
+    <string name="summary_clipboard_record_everything">Also keep the copies TalkBack OV makes on its own, such as the last phrase it spoke or a copied screen tree. Off keeps only the text you choose to copy.</string>
+</resources>

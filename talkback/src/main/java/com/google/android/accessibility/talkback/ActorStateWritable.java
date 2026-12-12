@@ -25,6 +25,7 @@ import com.google.android.accessibility.talkback.actor.FullScreenReadActor;
 import com.google.android.accessibility.talkback.actor.LanguageActor;
 import com.google.android.accessibility.talkback.actor.NodeActionPerformer;
 import com.google.android.accessibility.talkback.actor.PassThroughModeActor;
+import com.google.android.accessibility.talkback.actor.FavoritesActor;
 import com.google.android.accessibility.talkback.actor.ScreenReadActor;
 import com.google.android.accessibility.talkback.actor.WhereAmIActor;
 import com.google.android.accessibility.talkback.actor.SpeechRateAndPitchActor;
@@ -124,6 +125,9 @@ public class ActorStateWritable {
   /** Read-only on-demand data-reader for whole-screen reading state data. */
   public final ScreenReadActor.State screenReadState;
 
+  /** Read-only on-demand data-reader for the favourites. */
+  public final FavoritesActor.State favoritesState;
+
   /** Read-only on-demand data-reader for "where am I". */
   public final WhereAmIActor.State whereAmIState;
 
@@ -146,6 +150,7 @@ public class ActorStateWritable {
       UniversalSearchActor.State searchState,
       TextEditActor.State editState,
       ScreenReadActor.State screenReadState,
+      FavoritesActor.State favoritesState,
       WhereAmIActor.State whereAmIState) {
     this.dimScreen = dimScreen;
     this.speechState = speechState;
@@ -162,6 +167,7 @@ public class ActorStateWritable {
     this.searchState = searchState;
     this.editState = editState;
     this.screenReadState = screenReadState;
+    this.favoritesState = favoritesState;
     this.whereAmIState = whereAmIState;
   }
 

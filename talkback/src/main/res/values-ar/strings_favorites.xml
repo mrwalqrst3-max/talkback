@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="favorites_added">أُضيفت إلى المفضلة.</string>
+    <string name="favorites_cancel">إلغاء</string>
+    <string name="favorites_copied">نُسخ. الصقه في الحقل.</string>
+    <string name="favorites_delete">حذف</string>
+    <string name="favorites_edit_title">تعديل المفضلة</string>
+    <string name="favorites_edited">عُدّلت المفضلة.</string>
+    <string name="favorites_empty">لا توجد مفضلة بعد.</string>
+    <string name="favorites_empty_edit">لا يمكن أن تكون المفضلة فارغة.</string>
+    <string name="favorites_moved_to_front">نُقلت إلى مقدمة المفضلة.</string>
+    <string name="favorites_no_text">لا يوجد نص في هذا العنصر لحفظه.</string>
+    <string name="favorites_pasted">أُلصق.</string>
+    <string name="favorites_removed">حُذفت من المفضلة.</string>
+    <string name="favorites_save">حفظ</string>
+    <string name="title_favorites">المفضلة</string>
+</resources>

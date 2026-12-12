@@ -38,7 +38,9 @@ import androidx.annotation.StringRes;
 import androidx.annotation.VisibleForTesting;
 import com.android.talkback.TalkBackPreferencesActivity;
 import com.google.android.accessibility.talkback.Feedback;
+import com.google.android.accessibility.talkback.actor.FavoritesActor;
 import com.google.android.accessibility.talkback.actor.WhereAmIActor;
+import com.google.android.accessibility.talkback.clipboardhistory.ClipboardHistoryActivity;
 import com.google.android.accessibility.talkback.Feedback.TriggerIntent.Action;
 import com.google.android.accessibility.talkback.Pipeline;
 import com.google.android.accessibility.talkback.R;
@@ -89,6 +91,9 @@ public class ContextMenuItemClickProcessor {
     return (itemId == R.id.screen_contents)
         || (itemId == R.id.read_screen)
         || (itemId == R.id.read_screen_literal)
+        || (itemId == R.id.add_favorite)
+        || (itemId == R.id.favorites_list)
+        || (itemId == R.id.clipboard_history)
         || (itemId == R.id.where_am_i)
         || (itemId == R.id.read_from_top)
         || (itemId == R.id.read_from_current)
@@ -128,6 +133,18 @@ public class ContextMenuItemClickProcessor {
     } else if (itemId == R.id.read_screen_literal) {
       pipeline.returnFeedback(
           eventId, Feedback.readScreen(Feedback.ReadScreen.Action.READ_LITERAL));
+    } else if (itemId == R.id.add_favorite) {
+      FavoritesActor favoritesActor = service.getFavoritesActor();
+      if (favoritesActor != null) {
+        favoritesActor.addFocused(eventId);
+      }
+    } else if (itemId == R.id.favorites_list) {
+      FavoritesActor favoritesActor = service.getFavoritesActor();
+      if (favoritesActor != null) {
+        favoritesActor.openList();
+      }
+    } else if (itemId == R.id.clipboard_history) {
+      ClipboardHistoryActivity.open(service);
     } else if (itemId == R.id.where_am_i) {
       WhereAmIActor whereAmIActor = service.getWhereAmIActor();
       if (whereAmIActor != null) {

@@ -176,6 +176,22 @@
             android:exported="false"
             android:launchMode="singleTask"
             android:taskAffinity="com.google.android.accessibility.talkback.PronunciationAffinity" />
+        <activity
+            android:name="com.google.android.accessibility.talkback.favorites.FavoritesActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:label="@string/title_favorites"
+            android:launchMode="singleTask"
+            android:taskAffinity="com.google.android.accessibility.talkback.FavoritesAffinity" />
+        <activity
+            android:name="com.google.android.accessibility.talkback.clipboardhistory.ClipboardHistoryActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:label="@string/title_clipboard_history"
+            android:launchMode="singleTask"
+            android:taskAffinity="com.google.android.accessibility.talkback.ClipboardHistoryAffinity" />
         <activity android:name="com.google.android.accessibility.talkback.labeling.LabelImportActivity"
             android:excludeFromRecents="true"
             android:theme="@style/DialogStyle"

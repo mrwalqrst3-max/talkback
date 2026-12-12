@@ -42,6 +42,7 @@ public class NodeMenuRuleCreator {
     RULE_GRANULARITY(R.id.granularity_menu),
     RULE_IMAGE_CAPTION(R.id.image_caption_menu),
     RULE_TEXT_FORMATTING(R.id.text_formatting),
+    RULE_COPY_TEXT(R.id.copy_text_menu),
     RULE_SUMMARIZE_VIEW(R.id.summarize_view_menu);
 
     @IdRes final int ruleId;
@@ -64,6 +65,7 @@ public class NodeMenuRuleCreator {
   private final NodeMenuRule ruleGranularity;
   private final NodeMenuRule ruleImageCaption;
   private final NodeMenuRule ruleTextFormatting;
+  private final NodeMenuRule ruleCopyText;
   private final NodeMenuRule ruleScreenOverview;
 
   public NodeMenuRuleCreator(
@@ -77,6 +79,7 @@ public class NodeMenuRuleCreator {
     ruleGranularity = new RuleGranularity(pipeline, actorState, analytics);
     ruleImageCaption = new RuleImageCaption(pipeline, actorState, analytics);
     ruleTextFormatting = new RuleTextFormatting(pipeline, analytics);
+    ruleCopyText = new RuleCopyText(pipeline, analytics);
     ruleScreenOverview = new RuleScreenOverview(pipeline, analytics);
   }
 
@@ -113,6 +116,7 @@ public class NodeMenuRuleCreator {
       case RULE_GRANULARITY -> ruleGranularity;
       case RULE_IMAGE_CAPTION -> ruleImageCaption;
       case RULE_TEXT_FORMATTING -> ruleTextFormatting;
+      case RULE_COPY_TEXT -> ruleCopyText;
       case RULE_SUMMARIZE_VIEW -> ruleScreenOverview;
       default -> throw new AssertionError("Unsupported Menu Rule.");
     };

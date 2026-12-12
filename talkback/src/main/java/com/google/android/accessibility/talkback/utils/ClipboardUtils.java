@@ -36,7 +36,12 @@ public final class ClipboardUtils {
 
     final ClipboardManager clipboard =
         (ClipboardManager) context.getSystemService(Context.CLIPBOARD_SERVICE);
-    return copyToClipboard(clipboard, text);
+    if (!copyToClipboard(clipboard, text)) {
+      return false;
+    }
+    // TalkBack OV: keep what it copies, so the user can go back to it later.
+    ClipboardHistory.record(context, text);
+    return true;
   }
 
   /**

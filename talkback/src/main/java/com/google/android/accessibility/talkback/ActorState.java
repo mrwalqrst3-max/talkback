@@ -25,6 +25,7 @@ import com.google.android.accessibility.talkback.actor.FullScreenReadActor;
 import com.google.android.accessibility.talkback.actor.LanguageActor;
 import com.google.android.accessibility.talkback.actor.NodeActionPerformer;
 import com.google.android.accessibility.talkback.actor.PassThroughModeActor;
+import com.google.android.accessibility.talkback.actor.FavoritesActor;
 import com.google.android.accessibility.talkback.actor.ScreenReadActor;
 import com.google.android.accessibility.talkback.actor.WhereAmIActor;
 import com.google.android.accessibility.talkback.actor.SpeechRateAndPitchActor;
@@ -71,6 +72,10 @@ public final class ActorState {
 
   public AccessibilityFocusActionHistory.Reader getFocusHistory() {
     return writable.focusHistory;
+  }
+
+  public FavoritesActor.State getFavorites() {
+    return writable.favoritesState;
   }
 
   public WhereAmIActor.State getWhereAmI() {

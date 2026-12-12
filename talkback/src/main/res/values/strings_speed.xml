@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pref_response_speed_key" translatable="false">pref_response_speed_key</string>
+    <string name="pref_response_speed_default" translatable="false">fast</string>
+    <string name="title_pref_response_speed">Response speed</string>
+    <string name="dialog_title_pref_response_speed">Response speed</string>
+    <string-array name="pref_response_speed_entries">
+        <item>Fastest</item>
+        <item>Fast</item>
+        <item>Normal</item>
+        <item>Relaxed</item>
+    </string-array>
+    <string-array name="pref_response_speed_values" translatable="false">
+        <item>fastest</item>
+        <item>fast</item>
+        <item>normal</item>
+        <item>relaxed</item>
+    </string-array>
+</resources>

@@ -57,6 +57,14 @@ android {
     }
 
     buildTypes {
+        // TalkBack OV: debug builds are signed with the same release keystore, so a debug build and
+        // a release build share one signature and either installs over the other.
+        debug {
+            def ksPath = System.getenv("KEYSTORE_PATH")
+            if (ksPath != null && !ksPath.isEmpty()) {
+                signingConfig signingConfigs.release
+            }
+        }
         release {
             def ksPath = System.getenv("KEYSTORE_PATH")
             if (ksPath != null && !ksPath.isEmpty()) {

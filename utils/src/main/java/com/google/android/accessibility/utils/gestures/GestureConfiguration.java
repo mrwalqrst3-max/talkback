@@ -27,5 +27,32 @@ public final class GestureConfiguration {
    */
   public static final int DOUBLE_TAP_TIMEOUT_MS = ViewConfiguration.getDoubleTapTimeout() - 50;
 
+  // TalkBack OV: the multi-tap window and the legacy touch-exploration delay can be tuned at
+  // runtime by the user's "response speed" preference. Zero means "use the default value".
+  private static volatile int multiTapTimeoutOverrideMs = 0;
+  private static volatile int legacyTouchDelayOverrideMs = 0;
+
+  /** Sets the multi-tap window in milliseconds, or 0 to use the platform default. */
+  public static void setMultiTapTimeoutMs(int timeoutMs) {
+    multiTapTimeoutOverrideMs = Math.max(0, timeoutMs);
+  }
+
+  /** Returns the multi-tap window in milliseconds. */
+  public static int getDoubleTapTimeoutMs() {
+    int override = multiTapTimeoutOverrideMs;
+    return override > 0 ? override : DOUBLE_TAP_TIMEOUT_MS;
+  }
+
+  /** Sets the legacy (pre-Android 13) touch exploration delay, or 0 to use the default. */
+  public static void setLegacyTouchDelayMs(int delayMs) {
+    legacyTouchDelayOverrideMs = Math.max(0, delayMs);
+  }
+
+  /** Returns the legacy (pre-Android 13) touch exploration delay in milliseconds. */
+  public static int getLegacyTouchDelayMs() {
+    int override = legacyTouchDelayOverrideMs;
+    return override > 0 ? override : DOUBLE_TAP_TIMEOUT_MS;
+  }
+
   private GestureConfiguration() {}
 }

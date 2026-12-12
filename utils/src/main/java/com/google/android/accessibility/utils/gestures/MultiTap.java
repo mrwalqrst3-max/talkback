@@ -98,7 +98,7 @@ public class MultiTap extends GestureMatcher {
   protected void onDown(EventId eventId, MotionEvent event) {
     long time = event.getEventTime();
     long timeDelta = time - lastUpTime;
-    if (timeDelta > doubleTapTimeout) {
+    if (timeDelta > GestureConfiguration.getDoubleTapTimeoutMs()) {
       debugMotionEvent(TAG, "onDown/doubleTapTimeout's over. Gesture:%d", getGestureId());
       cancelGesture(event);
       return;

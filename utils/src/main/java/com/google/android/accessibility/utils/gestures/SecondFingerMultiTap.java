@@ -82,7 +82,7 @@ class SecondFingerMultiTap extends GestureMatcher {
     secondFingerPointerId = event.getPointerId(index);
     long time = event.getEventTime();
     long timeDelta = time - lastUpTime;
-    if (timeDelta > doubleTapTimeout) {
+    if (timeDelta > GestureConfiguration.getDoubleTapTimeoutMs()) {
       cancelGesture(event);
       return;
     }

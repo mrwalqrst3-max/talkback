@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="title_pref_response_speed">سرعة الاستجابة</string>
+    <string name="dialog_title_pref_response_speed">سرعة الاستجابة</string>
+    <string-array name="pref_response_speed_entries">
+        <item>الأسرع</item>
+        <item>سريع</item>
+        <item>عادي</item>
+        <item>بطيء</item>
+    </string-array>
+</resources>

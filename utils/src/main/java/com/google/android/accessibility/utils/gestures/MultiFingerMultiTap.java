@@ -104,7 +104,7 @@ class MultiFingerMultiTap extends GestureMatcher {
       return;
     }
     long timeDelta = event.getEventTime() - lastUpTime;
-    if (timeDelta > doubleTapTimeout) {
+    if (timeDelta > GestureConfiguration.getDoubleTapTimeoutMs()) {
       cancelGesture(event);
       return;
     }

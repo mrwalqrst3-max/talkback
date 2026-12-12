@@ -216,6 +216,7 @@ import com.google.android.accessibility.talkback.utils.DiagnosticOverlayControll
 import com.google.android.accessibility.talkback.utils.ExperimentalUtils;
 import com.google.android.accessibility.talkback.utils.FocusIndicatorUtils;
 import com.google.android.accessibility.talkback.utils.NotificationUtils;
+import com.google.android.accessibility.talkback.utils.ResponseSpeed;
 import com.google.android.accessibility.talkback.utils.SpeechRecognizerPerformer;
 import com.google.android.accessibility.talkback.utils.TalkbackFeatureSupport;
 import com.google.android.accessibility.talkback.utils.VerbosityPreferences;
@@ -1743,6 +1744,9 @@ public class TalkBackService extends AccessibilityServiceCompat
    * {@link #onServiceConnected()}.
    */
   private void initializeInfrastructure() {
+    // Response speed: apply the chosen speed to the touch, typing and multi-tap timings before any
+    // gesture or touch component is created.
+    ResponseSpeed.apply(this, SharedPreferencesUtils.getSharedPreferences(this));
     // TODO: we still need it keep true for TV until TouchExplore and Accessibility focus is
     // not unpaired
     // supportsTouchScreen = packageManager.hasSystemFeature(PackageManager.FEATURE_TOUCHSCREEN);
@@ -3546,6 +3550,9 @@ public class TalkBackService extends AccessibilityServiceCompat
   private final OnSharedPreferenceChangeListener sharedPreferenceChangeListener =
       (prefs, key) -> {
         LogUtils.d(TAG, "A shared preference changed: %s", key);
+        if (getString(R.string.pref_response_speed_key).equals(key)) {
+          ResponseSpeed.apply(this, prefs);
+        }
         // Skip reloadPreferences to avoid the additional of Talkback re-configuration for some
         // settings changes.
         if (getString(R.string.pref_previous_global_window_animation_scale_key).equals(key)

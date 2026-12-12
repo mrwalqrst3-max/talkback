@@ -161,7 +161,7 @@ public class TouchInteractionMonitor
   // We reduce it by 50 ms in order that touch exploration start doesn't arrive in the framework
   // after the finger has been lifted.
   // This happens because of the time overhead of IPCs.
-  private final int determineUserIntentTimeout = GestureConfiguration.DOUBLE_TAP_TIMEOUT_MS;
+  private final int determineUserIntentTimeout = GestureConfiguration.getLegacyTouchDelayMs();
   private int typingFocusUserIntentTimeout;
   private int touchFocusUserIntentTimeout;
 

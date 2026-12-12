@@ -11,7 +11,6 @@ import android.os.Looper;
 import android.util.Log;
 import android.view.accessibility.AccessibilityNodeInfo;
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
@@ -125,10 +124,9 @@ public final class PluginRuntime {
     try {
       globals.set("node", node == null ? LuaValue.NIL : CoerceJavaToLua.coerce(node));
       globals.set("cmd", cmd == null ? LuaValue.NIL : LuaValue.valueOf(cmd));
-      LuaValue chunk;
-      try (FileInputStream in = new FileInputStream(file)) {
-        chunk = globals.load(in, "@" + file.getName());
-      }
+      String source = new String(
+          java.nio.file.Files.readAllBytes(file.toPath()), java.nio.charset.StandardCharsets.UTF_8);
+      LuaValue chunk = globals.load(source, "@" + file.getName());
       LuaValue result = chunk.call();
       return toJava(result);
     } catch (LuaError error) {

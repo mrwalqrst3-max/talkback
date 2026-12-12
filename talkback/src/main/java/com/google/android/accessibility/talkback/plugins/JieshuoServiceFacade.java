@@ -64,11 +64,12 @@ public class JieshuoServiceFacade {
     this.context = context.getApplicationContext();
     this.prefs = this.context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
     this.clipboard = (ClipboardManager) this.context.getSystemService(Context.CLIPBOARD_SERVICE);
-    this.tts = new TextToSpeech(this.context, status -> {
+    this.tts = new TextToSpeech(this.context, null);
+    this.tts.setOnInitListener(status -> {
       ttsReady = status == TextToSpeech.SUCCESS;
       if (ttsReady) {
         try {
-          tts.setLanguage(Locale.getDefault());
+          this.tts.setLanguage(Locale.getDefault());
         } catch (RuntimeException e) {
           // A missing voice for the locale is not fatal.
         }

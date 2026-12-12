@@ -49,6 +49,7 @@ import com.google.android.accessibility.utils.FeatureSupport;
 import com.google.android.accessibility.utils.Performance.EventId;
 import com.google.android.accessibility.utils.Role;
 import com.google.android.accessibility.utils.WeakReferenceHandler;
+import java.util.Locale;
 
 /** Event interpreter to handle accessibility focus during touch interaction. */
 public class FocusProcessorForTapAndTouchExploration {
@@ -68,6 +69,11 @@ public class FocusProcessorForTapAndTouchExploration {
 
   // It is copied from  Gboard's code.
   private static final long LIFT_TO_TYPE_LONG_PRESS_DELAY_MS = 3000;
+
+  // TalkBack OV: keyboard fast typing. Inside an input method window a key is clicked while the
+  // finger is still down, after this short dwell, and the delete key repeats while it is held.
+  private static final long KEY_DOWN_CLICK_DELAY_MS = 200;
+  private static final long DELETE_REPEAT_INTERVAL_MS = 150;
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // Member variables
@@ -133,6 +139,10 @@ public class FocusProcessorForTapAndTouchExploration {
   // When Split-tapping triggered, we record & skip the Lift-to-type decision, to avoid the double
   // input phenomenon, until the touch interaction end.
   private boolean isSplitTap = false;
+
+  // TalkBack OV: set when the current touch already clicked a keyboard key, so that lifting the
+  // finger does not click it a second time.
+  private boolean keyClickedOnTouchDown = false;
 
   private long touchInteractionStartTime;
   private final TalkBackAnalytics analytics;
@@ -210,6 +220,9 @@ public class FocusProcessorForTapAndTouchExploration {
 
   /** Resets the cached information of the current touch interaction. */
   private void reset() {
+    postDelayHandler.cancelKeyDownClick();
+    postDelayHandler.cancelDeleteRepeat();
+    keyClickedOnTouchDown = false;
     lastFocusableNodeBeingTouched = null;
 
     hasHoveredEnterNode = false;
@@ -230,6 +243,13 @@ public class FocusProcessorForTapAndTouchExploration {
       @Nullable AccessibilityNodeInfoCompat touchedFocusableNode, EventId eventId) {
     postDelayHandler.cancelLongPress();
     postDelayHandler.cancelRefocusTimeout();
+    // TalkBack OV: a new key under the finger replaces any pending key click or delete repeat.
+    postDelayHandler.cancelKeyDownClick();
+    postDelayHandler.cancelDeleteRepeat();
+    keyClickedOnTouchDown = false;
+    if (isEnableLiftToType() && isImeKey(touchedFocusableNode)) {
+      postDelayHandler.keyDownClickAfterDelay(KEY_DOWN_CLICK_DELAY_MS);
+    }
     if (touchedFocusableNode != null && !touchedFocusableNode.isAccessibilityFocused()) {
       // TalkBack do not enter the focused view with Split-typing & Lift-to-type the same time. When
       // focused moved into a new node, by default, TalkBack assumes the lift-to-type until a
@@ -337,6 +357,8 @@ public class FocusProcessorForTapAndTouchExploration {
     // TODO: Shall we also cancel empty touch feedback?
     postDelayHandler.cancelRefocusTimeout();
     postDelayHandler.cancelLongPress();
+    postDelayHandler.cancelKeyDownClick();
+    postDelayHandler.cancelDeleteRepeat();
 
     long currentTime = SystemClock.uptimeMillis();
 
@@ -344,7 +366,8 @@ public class FocusProcessorForTapAndTouchExploration {
     if (isEnableLiftToType()
         && supportsLiftToType(lastFocusableNodeBeingTouched)
         && mayBeLiftToType
-        && !isSplitTap) {
+        && !isSplitTap
+        && !keyClickedOnTouchDown) {
       // Perform click action for lift-to-type mode.
       analytics.onGesture(GESTURE_LIFT_TO_TYPE);
       result =
@@ -354,6 +377,7 @@ public class FocusProcessorForTapAndTouchExploration {
               Interpretation.Touch.create(LIFT, lastFocusableNodeBeingTouched));
     } else if (isSingleTapEnabled
         && mayBeSingleTap
+        && !keyClickedOnTouchDown
         && (currentTime - touchInteractionStartTime < TAP_TIMEOUT_MS)) {
       // Perform click for single-tap mode.
       result =
@@ -417,11 +441,70 @@ public class FocusProcessorForTapAndTouchExploration {
     return result;
   }
 
+  /** TalkBack OV: returns whether the node is a clickable key inside an input method window. */
+  private boolean isImeKey(@Nullable AccessibilityNodeInfoCompat node) {
+    if (node == null || !node.isClickable()) {
+      return false;
+    }
+    AccessibilityWindowInfoCompat window = AccessibilityNodeInfoUtils.getWindow(node);
+    return AccessibilityWindowInfoUtils.getType(window) == TYPE_INPUT_METHOD;
+  }
+
+  /** TalkBack OV: returns whether the node is the delete or backspace key of a keyboard. */
+  private static boolean isDeleteKey(@Nullable AccessibilityNodeInfoCompat node) {
+    if (node == null) {
+      return false;
+    }
+    CharSequence viewId = node.getViewIdResourceName();
+    if (viewId != null && viewId.toString().toLowerCase(Locale.ROOT).contains("delete")) {
+      return true;
+    }
+    CharSequence description = node.getContentDescription();
+    if (description == null) {
+      return false;
+    }
+    String text = description.toString().trim().toLowerCase(Locale.ROOT);
+    return text.equals("delete")
+        || text.equals("backspace")
+        || text.equals("delete key")
+        || text.equals("delete character")
+        || text.equals("حذف")
+        || text.equals("مسح")
+        || text.equals("حذف حرف");
+  }
+
+  /** TalkBack OV: clicks a keyboard key while the finger is still down. */
+  private void clickKeyOnTouchDown() {
+    AccessibilityNodeInfoCompat node = lastFocusableNodeBeingTouched;
+    if (!isEnableLiftToType() || !isImeKey(node)) {
+      return;
+    }
+    interpretationReceiver.input(
+        EVENT_ID_UNTRACKED, /* event= */ null, Interpretation.Touch.create(LIFT, node));
+    keyClickedOnTouchDown = true;
+    if (isDeleteKey(node)) {
+      postDelayHandler.deleteRepeatAfterDelay(DELETE_REPEAT_INTERVAL_MS);
+    }
+  }
+
+  /** TalkBack OV: repeats the delete key while the finger stays on it. */
+  private void repeatDeleteKey() {
+    AccessibilityNodeInfoCompat node = lastFocusableNodeBeingTouched;
+    if (!isEnableLiftToType() || !isImeKey(node) || !isDeleteKey(node) || !node.refresh()) {
+      return;
+    }
+    interpretationReceiver.input(
+        EVENT_ID_UNTRACKED, /* event= */ null, Interpretation.Touch.create(LIFT, node));
+    postDelayHandler.deleteRepeatAfterDelay(DELETE_REPEAT_INTERVAL_MS);
+  }
+
   /** Delays for detecting long-presses and unique touches */
   private static class PostDelayHandler
       extends WeakReferenceHandler<FocusProcessorForTapAndTouchExploration> {
     private static final int MSG_REFOCUS = 1;
     private static final int MSG_LONG_CLICK_LAST_NODE = 2;
+    private static final int MSG_KEY_DOWN_CLICK = 3;
+    private static final int MSG_DELETE_REPEAT = 4;
 
     private long longPressDelayMs;
 
@@ -448,6 +531,8 @@ public class FocusProcessorForTapAndTouchExploration {
             parent.mayBeLiftToType = false;
           }
         }
+        case MSG_KEY_DOWN_CLICK -> parent.clickKeyOnTouchDown();
+        case MSG_DELETE_REPEAT -> parent.repeatDeleteKey();
         default -> {}
       }
     }
@@ -455,6 +540,24 @@ public class FocusProcessorForTapAndTouchExploration {
     private void longPressAfterTimeout() {
       removeMessages(MSG_LONG_CLICK_LAST_NODE);
       sendEmptyMessageDelayed(MSG_LONG_CLICK_LAST_NODE, longPressDelayMs);
+    }
+
+    private void keyDownClickAfterDelay(long delayMs) {
+      removeMessages(MSG_KEY_DOWN_CLICK);
+      sendEmptyMessageDelayed(MSG_KEY_DOWN_CLICK, delayMs);
+    }
+
+    private void cancelKeyDownClick() {
+      removeMessages(MSG_KEY_DOWN_CLICK);
+    }
+
+    private void deleteRepeatAfterDelay(long delayMs) {
+      removeMessages(MSG_DELETE_REPEAT);
+      sendEmptyMessageDelayed(MSG_DELETE_REPEAT, delayMs);
+    }
+
+    private void cancelDeleteRepeat() {
+      removeMessages(MSG_DELETE_REPEAT);
     }
 
     private void cancelLongPress() {

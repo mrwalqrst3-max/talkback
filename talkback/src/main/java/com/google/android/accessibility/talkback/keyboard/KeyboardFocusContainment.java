@@ -80,42 +80,36 @@ public final class KeyboardFocusContainment {
    * up, and the new focus is in another window. A dialog or another window taking the focus
    * normally is left alone.
    */
-  public static boolean shouldRestore(@Nullable AccessibilityEvent event, AccessibilityService service) {
+  public static boolean shouldRestore(
+      @Nullable AccessibilityEvent event, AccessibilityService service) {
     AccessibilityNodeInfo key = lastKey;
-    if (key == null || service == null || event == null) {
-      return false;
-    }
-    if (event.getEventType() != AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED) {
-      return false;
-    }
-    if (SystemClock.uptimeMillis() - lastKeyAt > HOLD_MS) {
-      return false;
-    }
-    AccessibilityNodeInfo source = event.getSource();
-    if (source == null) {
-      // No source means we cannot tell where the focus went. Restoring here is what pinned the
-      // focus to the last typed key and made every swipe announce it again.
-      return false;
-    }
-    AccessibilityWindowInfo eventWindow = source.getWindow();
-    if (eventWindow == null) {
-      return false;
-    }
-    if (eventWindow.getType() == AccessibilityWindowInfo.TYPE_INPUT_METHOD) {
-      // The focus is moving inside the keyboard itself: nothing to do.
-      return false;
-    }
-    if (!isKeyboardVisible(service)) {
+    AccessibilityNodeInfo source = event == null ? null : event.getSource();
+    AccessibilityWindowInfo sourceWindow = source == null ? null : source.getWindow();
+    boolean isFocusEvent =
+        event != null && event.getEventType() == AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED;
+    ContainmentDecision.Reason reason =
+        ContainmentDecision.decide(
+            /* hasKey= */ key != null,
+            isFocusEvent,
+            /* msSinceKeyFocus= */ SystemClock.uptimeMillis() - lastKeyAt,
+            HOLD_MS,
+            /* hasSource= */ source != null,
+            /* sourceWindowKnown= */ sourceWindow != null,
+            /* sourceInKeyboard= */ sourceWindow != null
+                && sourceWindow.getType() == AccessibilityWindowInfo.TYPE_INPUT_METHOD,
+            /* keyboardOnScreen= */ service != null && isKeyboardVisible(service),
+            /* sourceEditable= */ source != null && source.isEditable(),
+            /* keyRefreshes= */ key != null && key.refresh());
+    if (reason == ContainmentDecision.Reason.KEYBOARD_GONE) {
       forget();
+    }
+    if (reason != ContainmentDecision.Reason.RESTORE) {
+      // Printed into the trace so a keyboard that keeps losing the focus says which gate let it go,
+      // instead of the containment looking like it does nothing at all.
+      FocusTrace.logNote("containment", "skipped: " + reason);
       return false;
     }
-    // Only the app's text field taking the focus is the case we hold the keyboard against. A button,
-    // a list item or a link taking it is him navigating the app, and stealing that back would trap
-    // him in the keyboard.
-    if (!source.isEditable()) {
-      return false;
-    }
-    return key.refresh();
+    return true;
   }
 
   /** Puts the accessibility focus back on the key. Returns whether it was done. */

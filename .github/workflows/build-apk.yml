@@ -77,7 +77,10 @@ jobs:
           if-no-files-found: warn
 
       - name: Run the keyboard order test
-        run: gradle :talkback:testPhoneDebugUnitTest --tests '*KeyboardKeyOrderTest*'
+        run: |
+          gradle :talkback:testPhoneDebugUnitTest \
+            --tests '*KeyboardKeyOrderTest*' \
+            --tests '*ContainmentDecisionTest*'
 
       - name: Build debug APK
         run: bash ./build.sh

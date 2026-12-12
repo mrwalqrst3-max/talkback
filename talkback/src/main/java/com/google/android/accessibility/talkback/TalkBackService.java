@@ -1042,6 +1042,11 @@ public class TalkBackService extends AccessibilityServiceCompat
           // the traversal rather than sticking to the key he last typed.
           if (focusedSource.isClickable()) {
             KeyboardFocusContainment.noteKeyFocus(focusedSource);
+            FocusTrace.logNote("containment", "key recorded");
+          } else {
+            // A keyboard whose keys do not report themselves clickable never gives us a key to go
+            // back to, and containment then does nothing at all. The trace says so out loud.
+            FocusTrace.logNote("containment", "skipped: key not clickable");
           }
         } else if (KeyboardFocusContainment.shouldRestore(event, this)
             && KeyboardFocusContainment.restore()) {

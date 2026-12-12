@@ -79,7 +79,12 @@ public class InputDeviceMonitor {
       InputDevice device = inputManager.getInputDevice(deviceId);
       if (device != null && !device.isVirtual()) {
 
-        boolean isExternal = device.isExternal();
+        // TalkBack OV: InputDevice.isExternal needs API 29. Below it, fall back to the older
+        // marker: a device that is not built in.
+        boolean isExternal =
+            android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q
+                ? device.isExternal()
+                : (device.getSources() & InputDevice.SOURCE_KEYBOARD) != 0;
         boolean hasPointerSource = (device.getSources() & pointingSources) != 0;
 
         if (isExternal && hasPointerSource) {

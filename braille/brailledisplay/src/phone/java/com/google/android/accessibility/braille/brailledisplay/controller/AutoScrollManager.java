@@ -74,6 +74,8 @@ public class AutoScrollManager {
   private Handler handler;
   private int duration;
   private boolean autoAdjustDurationEnabled;
+  /** TalkBack OV: whether the scroll runnable is pending, for phones below API 29. */
+  private boolean posted;
 
   public AutoScrollManager(
       Context context,
@@ -93,6 +95,7 @@ public class AutoScrollManager {
     handler.removeCallbacksAndMessages(/* token= */ null);
     duration = BrailleUserPreferences.readAutoScrollDuration(context);
     autoAdjustDurationEnabled = BrailleUserPreferences.readAutoAdjustDurationEnable(context);
+    posted = true;
     handler.postDelayed(runnable, getDuration());
     feedbackManager.emitFeedback(FeedbackManager.Type.AUTO_SCROLL_START);
     behaviorDisplayer.addOnDisplayContentChangeListener(onDisplayContentChangeListener);
@@ -106,6 +109,7 @@ public class AutoScrollManager {
     if (isActive()) {
       feedbackManager.emitFeedback(FeedbackManager.Type.AUTO_SCROLL_STOP);
     }
+    posted = false;
     handler.removeCallbacksAndMessages(/* token= */ null);
     behaviorDisplayer.removeOnDisplayContentChangeListener(onDisplayContentChangeListener);
     BrailleUserPreferences.getSharedPreferences(context, BRAILLE_SHARED_PREFS_FILENAME)
@@ -114,7 +118,14 @@ public class AutoScrollManager {
 
   /** checks if the auto scroll is active. */
   public boolean isActive() {
-    return handler.hasCallbacks(runnable);
+    // TalkBack OV: Handler.hasCallbacks needs API 29.
+    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
+      if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
+      return handler.hasCallbacks(runnable);
+    }
+    return posted;
+    }
+    return scheduled;
   }
 
   /** Increases auto scroll duration. */

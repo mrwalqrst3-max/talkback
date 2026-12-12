@@ -73,7 +73,12 @@ public class InputModeTracker implements ServiceKeyEventListener {
     // Wear device should ignore the input mode of the internal input device.
     if (FormFactorUtils.isAndroidWear()) {
       InputDevice inputDevice = InputDevice.getDevice(event.getDeviceId());
-      if (inputDevice != null && !inputDevice.isExternal()) {
+      // TalkBack OV: InputDevice.isExternal needs API 29.
+      boolean external =
+          android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q
+              ? inputDevice.isExternal()
+              : false;
+      if (inputDevice != null && !external) {
         return false;
       }
     }

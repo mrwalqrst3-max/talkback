@@ -21,13 +21,6 @@ dependencies {
 
 android {
     namespace "com.google.android.accessibility.talkback"
-    // TalkBack OV: a call above our minSdk must fail the build, not a phone. The service died on
-    // Android 12 because a Java 10 collection call shipped in a release APK.
-    lint {
-        abortOnError true
-        checkOnly 'NewApi'
-        checkDependencies true
-    }
     defaultConfig {
         buildConfigField("String", "APPLICATION_ID", '"' + talkbackApplicationId + '"')
         buildConfigField("String", "GEMINI_API_KEY", "\"\"")

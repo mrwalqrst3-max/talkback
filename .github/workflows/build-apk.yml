@@ -54,8 +54,17 @@ jobs:
       - name: Check for calls above our minimum Android version
         run: bash tools-check-newapi.sh
 
-      - name: Lint the new-API baseline
-        run: gradle :talkback:lintPhoneDebug || true
+      - name: Keep JDK calls out of the lint baseline
+        run: |
+          if grep -n '`java\.' talkback/lint-baseline.xml; then
+            echo "::error::lint-baseline.xml holds a JDK API call above our minimum Android version."
+            echo "Those calls throw NoSuchMethodError on real phones. Fix the call site; never baseline it."
+            exit 1
+          fi
+          echo "Baseline holds only Android framework calls."
+
+      - name: Lint for calls above our minimum Android version
+        run: gradle :talkback:lintPhoneDebug
 
       - name: Keep the lint baseline and report
         if: always()

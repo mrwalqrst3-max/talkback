@@ -1,0 +1,1383 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 8.11.1" type="baseline" client="gradle" dependencies="true" name="AGP (8.11.1)" variant="all" version="8.11.1">
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 29 (current min is 26): `android.os.Handler#hasCallbacks`"
+        errorLine1="    return handler.hasCallbacks(runnable);"
+        errorLine2="                   ~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 30 (current min is 26): `android.content.Context#getDisplay`"
+        errorLine1="            (getContext().getDisplay().getHeight()"
+        errorLine2="                          ~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 35 (current min is 26): `android.accessibilityservice.BrailleDisplayController#write`"
+        errorLine1="      brailleDisplayController.write(buffer);"
+        errorLine2="                               ~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 35 (current min is 26): `android.accessibilityservice.BrailleDisplayController#disconnect`"
+        errorLine1="      brailleDisplayController.disconnect();"
+        errorLine2="                               ~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 28 (current min is 26): `android.content.pm.PackageInfo#getLongVersionCode`"
+        errorLine1="      report.append(&quot;version code: &quot;).append(info.getLongVersionCode()).append('\n');"
+        errorLine2="                                                  ~~~~~~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Field requires API level 32 (current min is 26): `android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction#ACTION_DRAG_START`"
+        errorLine1="        if (id == AccessibilityNodeInfo.AccessibilityAction.ACTION_DRAG_START.getId()) {"
+        errorLine2="                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Field requires API level 32 (current min is 26): `android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction#ACTION_DRAG_DROP`"
+        errorLine1="        } else if (id == AccessibilityNodeInfo.AccessibilityAction.ACTION_DRAG_DROP.getId()) {"
+        errorLine2="                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Field requires API level 32 (current min is 26): `android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction#ACTION_DRAG_CANCEL`"
+        errorLine1="        } else if (id == AccessibilityNodeInfo.AccessibilityAction.ACTION_DRAG_CANCEL.getId()) {"
+        errorLine2="                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 28 (current min is 26): `android.content.pm.PackageInfo#getLongVersionCode`"
+        errorLine1="                ? packageInfo.getLongVersionCode()"
+        errorLine2="                              ~~~~~~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 30 (current min is 26): `android.view.WindowManager#getCurrentWindowMetrics`"
+        errorLine1="      WindowMetrics windowMetrics = windowManager.getCurrentWindowMetrics();"
+        errorLine2="                                                  ~~~~~~~~~~~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 30 (current min is 26): `android.view.WindowInsets#getInsets`"
+        errorLine1="          windowMetrics.getWindowInsets().getInsets(WindowInsetsCompat.Type.displayCutout());"
+        errorLine2="                                          ~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 30 (current min is 26): `android.view.WindowMetrics#getWindowInsets`"
+        errorLine1="          windowMetrics.getWindowInsets().getInsets(WindowInsetsCompat.Type.displayCutout());"
+        errorLine2="                        ~~~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Field requires API level 29 (current min is 26): `android.graphics.Insets#bottom`"
+        errorLine1="      int cutoutHeight = cutoutInsets.top + cutoutInsets.bottom;"
+        errorLine2="                                            ~~~~~~~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Field requires API level 29 (current min is 26): `android.graphics.Insets#top`"
+        errorLine1="      int cutoutHeight = cutoutInsets.top + cutoutInsets.bottom;"
+        errorLine2="                         ~~~~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 30 (current min is 26): `android.view.WindowMetrics#getBounds`"
+        errorLine1="      width = windowMetrics.getBounds().width();"
+        errorLine2="                            ~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 30 (current min is 26): `android.view.WindowMetrics#getBounds`"
+        errorLine1="      height = windowMetrics.getBounds().height() + cutoutHeight;"
+        errorLine2="                             ~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `android.accessibilityservice.AccessibilityService#getTouchInteractionController`"
+        errorLine1="          service.getTouchInteractionController("
+        errorLine2="                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `android.accessibilityservice.TouchInteractionController#performClick`"
+        errorLine1="        controller.performClick();"
+        errorLine2="                   ~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 31 (current min is 26): `android.accessibilityservice.AccessibilityService#setAccessibilityFocusAppearance`"
+        errorLine1="      service.setAccessibilityFocusAppearance(borderWidth, borderColor);"
+        errorLine2="              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Field requires API level 29 (current min is 26): `android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction#ACTION_PAGE_DOWN`"
+        errorLine1="        if (AccessibilityNodeInfoUtils.supportsAction(scrollableNode, ACTION_PAGE_DOWN.getId())) {"
+        errorLine2="                                                                      ~~~~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Field requires API level 29 (current min is 26): `android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction#ACTION_PAGE_DOWN`"
+        errorLine1="              eventId, Feedback.nodeAction(scrollableNode, ACTION_PAGE_DOWN.getId()));"
+        errorLine2="                                                           ~~~~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Field requires API level 29 (current min is 26): `android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction#ACTION_PAGE_UP`"
+        errorLine1="        if (AccessibilityNodeInfoUtils.supportsAction(scrollableNode, ACTION_PAGE_UP.getId())) {"
+        errorLine2="                                                                      ~~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Field requires API level 29 (current min is 26): `android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction#ACTION_PAGE_UP`"
+        errorLine1="              eventId, Feedback.nodeAction(scrollableNode, ACTION_PAGE_UP.getId()));"
+        errorLine2="                                                           ~~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Field requires API level 29 (current min is 26): `android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction#ACTION_PAGE_RIGHT`"
+        errorLine1="        if (AccessibilityNodeInfoUtils.supportsAction(scrollableNode, ACTION_PAGE_RIGHT.getId())) {"
+        errorLine2="                                                                      ~~~~~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Field requires API level 29 (current min is 26): `android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction#ACTION_PAGE_RIGHT`"
+        errorLine1="              eventId, Feedback.nodeAction(scrollableNode, ACTION_PAGE_RIGHT.getId()));"
+        errorLine2="                                                           ~~~~~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Field requires API level 29 (current min is 26): `android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction#ACTION_PAGE_LEFT`"
+        errorLine1="        if (AccessibilityNodeInfoUtils.supportsAction(scrollableNode, ACTION_PAGE_LEFT.getId())) {"
+        errorLine2="                                                                      ~~~~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Field requires API level 29 (current min is 26): `android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction#ACTION_PAGE_LEFT`"
+        errorLine1="              eventId, Feedback.nodeAction(scrollableNode, ACTION_PAGE_LEFT.getId()));"
+        errorLine2="                                                           ~~~~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Field requires API level 29 (current min is 26): `android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction#ACTION_PAGE_DOWN`"
+        errorLine1="        pageAction = ACTION_PAGE_DOWN.getId();"
+        errorLine2="                     ~~~~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Field requires API level 29 (current min is 26): `android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction#ACTION_PAGE_UP`"
+        errorLine1="        pageAction = ACTION_PAGE_UP.getId();"
+        errorLine2="                     ~~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Field requires API level 29 (current min is 26): `android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction#ACTION_PAGE_RIGHT`"
+        errorLine1="        pageAction = ACTION_PAGE_RIGHT.getId();"
+        errorLine2="                     ~~~~~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Field requires API level 29 (current min is 26): `android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction#ACTION_PAGE_LEFT`"
+        errorLine1="        pageAction = ACTION_PAGE_LEFT.getId();"
+        errorLine2="                     ~~~~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 30 (current min is 26): `FocusIndicatorSpec`"
+        errorLine1="        focusIndicatorSpec = new TreeDebugRenderer.FocusIndicatorSpec(color, strokeWidth);"
+        errorLine2="                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 30 (current min is 26): `android.accessibilityservice.AccessibilityService.SoftKeyboardController#switchToInputMethod`"
+        errorLine1="        result = service.getSoftKeyboardController().switchToInputMethod(inputMethodInfoId);"
+        errorLine2="                                                     ~~~~~~~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 31 (current min is 26): `android.accessibilityservice.AccessibilityGestureEvent#getMotionEvents`"
+        errorLine1="    List&lt;MotionEvent&gt; motionEvents = accessibilityGestureEvent.getMotionEvents();"
+        errorLine2="                                                               ~~~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 30 (current min is 26): `android.accessibilityservice.AccessibilityGestureEvent#getGestureId`"
+        errorLine1="        GestureInfo.create(accessibilityGestureEvent.getGestureId(), motionEvents));"
+        errorLine2="                                                     ~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Method reference requires API level 30 (current min is 26): `vibrator::areAllPrimitivesSupported`"
+        errorLine1="        vibrator::areAllPrimitivesSupported);"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Class requires API level 35 (current min is 26): `android.accessibilityservice.BrailleDisplayController.BrailleDisplayCallback`"
+        errorLine1="      implements BrailleDisplayController.BrailleDisplayCallback {"
+        errorLine2="                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Field requires API level 29 (current min is 26): `COLOR`"
+        errorLine1="      PaintCompat.setBlendMode(refocusPaint, BlendModeCompat.COLOR);"
+        errorLine2="                                                             ~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 30 (current min is 26): `android.view.WindowManager#getCurrentWindowMetrics`"
+        errorLine1="      WindowMetrics windowMetrics = wm.getCurrentWindowMetrics();"
+        errorLine2="                                       ~~~~~~~~~~~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 30 (current min is 26): `android.view.WindowMetrics#getBounds`"
+        errorLine1="      behavior.setMaxHeight(windowMetrics.getBounds().height() * 2 / 3);"
+        errorLine2="                                          ~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 30 (current min is 26): `android.view.WindowMetrics#getBounds`"
+        errorLine1="      viewPager.setMinimumHeight(windowMetrics.getBounds().height() / 2);"
+        errorLine2="                                               ~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 29 (current min is 26): `android.view.InputDevice#isExternal`"
+        errorLine1="        boolean isExternal = device.isExternal();"
+        errorLine2="                                    ~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 29 (current min is 26): `android.view.InputDevice#isExternal`"
+        errorLine1="      if (inputDevice != null &amp;&amp; !inputDevice.isExternal()) {"
+        errorLine2="                                              ~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `android.accessibilityservice.MagnificationConfig#getCenterX`"
+        errorLine1="          applyConfig(config.scale, config.centerX.toInt(), config.centerY.toInt())"
+        errorLine2="                                           ~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `android.accessibilityservice.MagnificationConfig#getCenterY`"
+        errorLine1="          applyConfig(config.scale, config.centerX.toInt(), config.centerY.toInt())"
+        errorLine2="                                                                   ~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `android.accessibilityservice.MagnificationConfig#getScale`"
+        errorLine1="          applyConfig(config.scale, config.centerX.toInt(), config.centerY.toInt())"
+        errorLine2="                             ~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Extending GestureMatcher requires API level 33 (current min is 26): `GestureMatcher`"
+        errorLine1="class MultiFingerMultiTap extends GestureMatcher {"
+        errorLine2="                                  ~~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `GestureMatcher`"
+        errorLine1="    super(gestureId, new Handler(context.getMainLooper()), listener, logger);"
+        errorLine2="    ~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `cancelGesture`"
+        errorLine1="      cancelGesture(event);"
+        errorLine2="      ~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `cancelGesture`"
+        errorLine1="      cancelGesture(event);"
+        errorLine2="      ~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `cancelGesture`"
+        errorLine1="      cancelGesture(event);"
+        errorLine2="      ~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `cancelGesture`"
+        errorLine1="      cancelGesture(event);"
+        errorLine2="      ~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `getState`"
+        errorLine1="    if ((getState() == STATE_GESTURE_STARTED || getState() == STATE_CLEAR) &amp;&amp; null != nearest) {"
+        errorLine2="         ~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `getState`"
+        errorLine1="    if ((getState() == STATE_GESTURE_STARTED || getState() == STATE_CLEAR) &amp;&amp; null != nearest) {"
+        errorLine2="                                                ~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `startGesture`"
+        errorLine1="        startGesture(event);"
+        errorLine2="        ~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `completeAfterDoubleTapTimeout`"
+        errorLine1="        completeAfterDoubleTapTimeout(eventId, event);"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `cancelGesture`"
+        errorLine1="      cancelGesture(event);"
+        errorLine2="      ~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `cancelGesture`"
+        errorLine1="      cancelGesture(event);"
+        errorLine2="      ~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `cancelGesture`"
+        errorLine1="      cancelGesture(event);"
+        errorLine2="      ~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `cancelGesture`"
+        errorLine1="      cancelGesture(event);"
+        errorLine2="      ~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `getState`"
+        errorLine1="    if ((getState() == STATE_GESTURE_STARTED || getState() == STATE_CLEAR) &amp;&amp; nearest != null) {"
+        errorLine2="         ~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `getState`"
+        errorLine1="    if ((getState() == STATE_GESTURE_STARTED || getState() == STATE_CLEAR) &amp;&amp; nearest != null) {"
+        errorLine2="                                                ~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `cancelGesture`"
+        errorLine1="      cancelGesture(event);"
+        errorLine2="      ~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `cancelGesture`"
+        errorLine1="      cancelGesture(event);"
+        errorLine2="      ~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `getState`"
+        errorLine1="    if (getState() == STATE_GESTURE_STARTED || getState() == STATE_CLEAR) {"
+        errorLine2="        ~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `getState`"
+        errorLine1="    if (getState() == STATE_GESTURE_STARTED || getState() == STATE_CLEAR) {"
+        errorLine2="                                               ~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `cancelGesture`"
+        errorLine1="        cancelGesture(event);"
+        errorLine2="        ~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `cancelGesture`"
+        errorLine1="      cancelGesture(event);"
+        errorLine2="      ~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `getState`"
+        errorLine1="    if (getState() != STATE_GESTURE_CANCELED) {"
+        errorLine2="        ~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `completeAfterLongPressTimeout`"
+        errorLine1="      completeAfterLongPressTimeout(eventId, event);"
+        errorLine2="      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `cancelGesture`"
+        errorLine1="      cancelGesture(event);"
+        errorLine2="      ~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `cancelAfterDoubleTapTimeout`"
+        errorLine1="      cancelAfterDoubleTapTimeout(event);"
+        errorLine2="      ~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 30 (current min is 26): `android.accessibilityservice.AccessibilityService#setTouchExplorationPassthroughRegion`"
+        errorLine1="        service.setTouchExplorationPassthroughRegion("
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 30 (current min is 26): `android.accessibilityservice.AccessibilityService#setTouchExplorationPassthroughRegion`"
+        errorLine1="        service.setTouchExplorationPassthroughRegion(Display.DEFAULT_DISPLAY, new Region());"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 30 (current min is 26): `android.accessibilityservice.AccessibilityService#setTouchExplorationPassthroughRegion`"
+        errorLine1="        service.setTouchExplorationPassthroughRegion(Display.DEFAULT_DISPLAY, region);"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 30 (current min is 26): `android.accessibilityservice.AccessibilityService#setTouchExplorationPassthroughRegion`"
+        errorLine1="        service.setTouchExplorationPassthroughRegion(Display.DEFAULT_DISPLAY, new Region());"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `android.accessibilityservice.MagnificationConfig#getMode`"
+        errorLine1="          final int mode = config.getMode();"
+        errorLine2="                                  ~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `android.accessibilityservice.MagnificationConfig#getScale`"
+        errorLine1="          final float scale = config.getScale();"
+        errorLine2="                                     ~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `android.accessibilityservice.MagnificationConfig#getScale`"
+        errorLine1="    final float scale = magnificationConfig.getScale();"
+        errorLine2="                                            ~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `android.accessibilityservice.MagnificationConfig#getMode`"
+        errorLine1="      analytics.onMagnificationUsed(magnificationConfig.getMode());"
+        errorLine2="                                                        ~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `android.accessibilityservice.MagnificationConfig#getMode`"
+        errorLine1="            .setMode(magnificationConfig.getMode())"
+        errorLine2="                                         ~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 34 (current min is 26): `android.accessibilityservice.MagnificationConfig#isActivated`"
+        errorLine1="    return supportMagnificationConfigActivateState ? config.isActivated() : scale &gt; 1;"
+        errorLine2="                                                            ~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `android.accessibilityservice.AccessibilityService.MagnificationController#getCurrentMagnificationRegion`"
+        errorLine1="      return magnificationController.getCurrentMagnificationRegion().getBounds();"
+        errorLine2="                                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `android.accessibilityservice.AccessibilityService.MagnificationController#getMagnificationConfig`"
+        errorLine1="    int mode = magnificationController.getMagnificationConfig().getMode();"
+        errorLine2="                                       ~~~~~~~~~~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `android.accessibilityservice.MagnificationConfig#getMode`"
+        errorLine1="    int mode = magnificationController.getMagnificationConfig().getMode();"
+        errorLine2="                                                                ~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `new android.accessibilityservice.MagnificationConfig.Builder`"
+        errorLine1="        new MagnificationConfig.Builder()"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `android.accessibilityservice.MagnificationConfig.Builder#setCenterX`"
+        errorLine1="            .setCenterX(newMagCenterX)"
+        errorLine2="             ~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `android.accessibilityservice.MagnificationConfig.Builder#setCenterY`"
+        errorLine1="            .setCenterY(newMagCenterY)"
+        errorLine2="             ~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `android.accessibilityservice.MagnificationConfig.Builder#build`"
+        errorLine1="            .build();"
+        errorLine2="             ~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `android.accessibilityservice.AccessibilityService.MagnificationController#setMagnificationConfig`"
+        errorLine1="    magnificationController.setMagnificationConfig(newConfig, /* animate= */ false);"
+        errorLine2="                            ~~~~~~~~~~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `android.accessibilityservice.AccessibilityService.MagnificationController#getMagnificationConfig`"
+        errorLine1="      return magnificationController.getMagnificationConfig().getScale();"
+        errorLine2="                                     ~~~~~~~~~~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `android.accessibilityservice.MagnificationConfig#getScale`"
+        errorLine1="      return magnificationController.getMagnificationConfig().getScale();"
+        errorLine2="                                                              ~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 29 (current min is 26): `android.view.accessibility.AccessibilityManager#getRecommendedTimeoutMillis`"
+        errorLine1="            accessibilityManager.getRecommendedTimeoutMillis("
+        errorLine2="                                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 30 (current min is 26): `android.view.WindowManager#getCurrentWindowMetrics`"
+        errorLine1="      WindowMetrics windowMetrics = wm.getCurrentWindowMetrics();"
+        errorLine2="                                       ~~~~~~~~~~~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 30 (current min is 26): `android.view.WindowMetrics#getBounds`"
+        errorLine1="      behavior.setMaxHeight(windowMetrics.getBounds().height() * 2 / 3);"
+        errorLine2="                                          ~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 28 (current min is 26): `android.content.ContextWrapper#getMainExecutor`"
+        errorLine1="    takeScreenshot(service, listener, service.getMainExecutor());"
+        errorLine2="                                              ~~~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 30 (current min is 26): `onFailure`"
+        errorLine1="      listener.onFailure(ERROR_TAKE_SCREENSHOT_NO_ACCESSIBILITY_ACCESS);"
+        errorLine2="               ~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 28 (current min is 26): `android.content.ContextWrapper#getMainExecutor`"
+        errorLine1="    takeScreenshot(service, listener, service.getMainExecutor(), windowId);"
+        errorLine2="                                              ~~~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Extending GestureMatcher requires API level 33 (current min is 26): `GestureMatcher`"
+        errorLine1="class SecondFingerMultiTap extends GestureMatcher {"
+        errorLine2="                                   ~~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `GestureMatcher`"
+        errorLine1="    super(gesture, new Handler(context.getMainLooper()), listener, logger);"
+        errorLine2="    ~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `cancelGesture`"
+        errorLine1="      cancelGesture(event);"
+        errorLine2="      ~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `cancelGesture`"
+        errorLine1="      cancelGesture(event);"
+        errorLine2="      ~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `cancelGesture`"
+        errorLine1="      cancelGesture(event);"
+        errorLine2="      ~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `cancelGesture`"
+        errorLine1="      cancelGesture(event);"
+        errorLine2="      ~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `cancelGesture`"
+        errorLine1="      cancelGesture(event);"
+        errorLine2="      ~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `cancelGesture`"
+        errorLine1="      cancelGesture(event);"
+        errorLine2="      ~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `getState`"
+        errorLine1="    if (getState() == STATE_GESTURE_STARTED || getState() == STATE_CLEAR) {"
+        errorLine2="        ~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `getState`"
+        errorLine1="    if (getState() == STATE_GESTURE_STARTED || getState() == STATE_CLEAR) {"
+        errorLine2="                                               ~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `completeGesture`"
+        errorLine1="        completeGesture(eventId, event);"
+        errorLine2="        ~~~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `cancelGesture`"
+        errorLine1="      cancelGesture(event);"
+        errorLine2="      ~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `cancelGesture`"
+        errorLine1="          cancelGesture(event);"
+        errorLine2="          ~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `cancelGesture`"
+        errorLine1="          cancelGesture(event);"
+        errorLine2="          ~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `cancelGesture`"
+        errorLine1="    cancelGesture(event);"
+        errorLine2="    ~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `gestureMotionEventLog`"
+        errorLine1="      gestureMotionEventLog(ERROR, &quot;Unable to find pointer.&quot;);"
+        errorLine2="      ~~~~~~~~~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `gestureMotionEventLog`"
+        errorLine1="    gestureMotionEventLog(VERBOSE, &quot;moveDelta: %g&quot;, moveDelta);"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 31 (current min is 26): `getSeekBar`"
+        errorLine1="      SeekBar seekBar = speechRateSliderPreference.getSeekBar();"
+        errorLine2="                                                   ~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 28 (current min is 26): `android.media.AudioManager#getStreamMinVolume`"
+        errorLine1="      sliderPreference.setMin(audioManager.getStreamMinVolume(AudioManager.STREAM_ACCESSIBILITY));"
+        errorLine2="                                           ~~~~~~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 28 (current min is 26): `android.media.AudioManager#getStreamMinVolume`"
+        errorLine1="      seekBarPref.setMin(audioManager.getStreamMinVolume(AudioManager.STREAM_ACCESSIBILITY));"
+        errorLine2="                                      ~~~~~~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 29 (current min is 26): `android.os.Handler#hasCallbacks`"
+        errorLine1="                &amp;&amp; executeCommandDelayHandler.hasCallbacks(speechRecognitionDelayedSender)) {"
+        errorLine2="                                              ~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 29 (current min is 26): `android.os.Handler#hasCallbacks`"
+        errorLine1="    if (executeCommandDelayHandler.hasCallbacks(speechRecognitionDelayedSender)) {"
+        errorLine2="                                   ~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 29 (current min is 26): `android.os.Handler#hasCallbacks`"
+        errorLine1="    if (executeCommandDelayHandler.hasCallbacks(speechRecognitionDelayedSender)) {"
+        errorLine2="                                   ~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 30 (current min is 26): `android.accessibilityservice.AccessibilityService#getSystemActions`"
+        errorLine1="      List&lt;AccessibilityAction&gt; actionList = service.getSystemActions();"
+        errorLine2="                                                     ~~~~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 30 (current min is 26): `android.accessibilityservice.AccessibilityService.SoftKeyboardController#switchToInputMethod`"
+        errorLine1="          .switchToInputMethod("
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 30 (current min is 26): `android.accessibilityservice.AccessibilityService.SoftKeyboardController#switchToInputMethod`"
+        errorLine1="        return service.getSoftKeyboardController().switchToInputMethod(nextKeyboard);"
+        errorLine2="                                                   ~~~~~~~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 30 (current min is 26): `android.accessibilityservice.AccessibilityGestureEvent#getDisplayId`"
+        errorLine1="        accessibilityGestureEvent.getDisplayId(), accessibilityGestureEvent.getGestureId())) {"
+        errorLine2="                                  ~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 30 (current min is 26): `android.accessibilityservice.AccessibilityGestureEvent#getGestureId`"
+        errorLine1="        accessibilityGestureEvent.getDisplayId(), accessibilityGestureEvent.getGestureId())) {"
+        errorLine2="                                                                            ~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `android.accessibilityservice.AccessibilityService#setAnimationScale`"
+        errorLine1="          setAnimationScale(scale);"
+        errorLine2="          ~~~~~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `android.accessibilityservice.AccessibilityService#setAnimationScale`"
+        errorLine1="      setAnimationScale(ANIMATION_OFF);"
+        errorLine2="      ~~~~~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `android.accessibilityservice.AccessibilityService#getTouchInteractionController`"
+        errorLine1="          getTouchInteractionController(display.getDisplayId());"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `TouchInteractionMonitor`"
+        errorLine1="          new TouchInteractionMonitor("
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `setMultiFingerGesturesEnabled`"
+        errorLine1="      touchInteractionMonitor.setMultiFingerGesturesEnabled(true);"
+        errorLine2="                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `setTwoFingerPassthroughEnabled`"
+        errorLine1="      touchInteractionMonitor.setTwoFingerPassthroughEnabled(true);"
+        errorLine2="                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `setServiceHandlesDoubleTap`"
+        errorLine1="      touchInteractionMonitor.setServiceHandlesDoubleTap(true);"
+        errorLine2="                              ~~~~~~~~~~~~~~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `android.accessibilityservice.TouchInteractionController#registerCallback`"
+        errorLine1="      touchInteractionController.registerCallback(gestureExecutor, touchInteractionMonitor);"
+        errorLine2="                                 ~~~~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 28 (current min is 26): `new android.text.style.BulletSpan`"
+        errorLine1="          new BulletSpan(GAP_WIDTH, context.getColor(R.color.training_text_color), BULLET_RADIUS),"
+        errorLine2="          ~~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `android.accessibilityservice.AccessibilityService#getInputMethod`"
+        errorLine1="    InputMethod inputMethod = service.getInputMethod();"
+        errorLine2="                                      ~~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `android.accessibilityservice.InputMethod#getCurrentInputConnection`"
+        errorLine1="        inputMethod.getCurrentInputConnection();"
+        errorLine2="                    ~~~~~~~~~~~~~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `android.accessibilityservice.InputMethod.AccessibilityInputConnection#setSelection`"
+        errorLine1="    inputConnection.setSelection(start, end);"
+        errorLine2="                    ~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 29 (current min is 26): `android.content.res.Resources#getFloat`"
+        errorLine1="      getResources().getFloat(R.dimen.tv_training_button_scale_default);"
+        errorLine2="                     ~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 29 (current min is 26): `android.content.res.Resources#getFloat`"
+        errorLine1="      getResources().getFloat(R.dimen.tv_training_button_scale_focused);"
+        errorLine2="                     ~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Extending GestureMatcher requires API level 33 (current min is 26): `GestureMatcher`"
+        errorLine1="public class TwoFingerSecondFingerMultiTap extends GestureMatcher {"
+        errorLine2="                                                   ~~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `GestureMatcher`"
+        errorLine1="    super(gestureId, new Handler(context.getMainLooper()), listener, logger);"
+        errorLine2="    ~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `cancelGesture`"
+        errorLine1="      cancelGesture(event);"
+        errorLine2="      ~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `gestureMotionEventLog`"
+        errorLine1="        gestureMotionEventLog(VERBOSE, &quot;MotionEvent position's incorrect.&quot;);"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `cancelGesture`"
+        errorLine1="        cancelGesture(event);"
+        errorLine2="        ~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `gestureMotionEventLog`"
+        errorLine1="      gestureMotionEventLog(VERBOSE, &quot;MotionEvent comes out of sync.&quot;);"
+        errorLine2="      ~~~~~~~~~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `cancelGesture`"
+        errorLine1="      cancelGesture(event);"
+        errorLine2="      ~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `gestureMotionEventLog`"
+        errorLine1="      gestureMotionEventLog(VERBOSE, &quot;The expected tap count does not reach.&quot;);"
+        errorLine2="      ~~~~~~~~~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `cancelGesture`"
+        errorLine1="      cancelGesture(event);"
+        errorLine2="      ~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `completeGesture`"
+        errorLine1="    completeGesture(eventId, event);"
+        errorLine2="    ~~~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `gestureMotionEventLog`"
+        errorLine1="        gestureMotionEventLog(VERBOSE, &quot;MotionEvent positions move Excessively.&quot;);"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `cancelGesture`"
+        errorLine1="        cancelGesture(event);"
+        errorLine2="        ~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `gestureMotionEventLog`"
+        errorLine1="      gestureMotionEventLog(VERBOSE, &quot;Too many fingers involved.&quot;);"
+        errorLine2="      ~~~~~~~~~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `cancelGesture`"
+        errorLine1="      cancelGesture(event);"
+        errorLine2="      ~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `gestureMotionEventLog`"
+        errorLine1="      gestureMotionEventLog(VERBOSE, &quot;The 2nd finger taps occur too slow.&quot;);"
+        errorLine2="      ~~~~~~~~~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `cancelGesture`"
+        errorLine1="      cancelGesture(event);"
+        errorLine2="      ~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `gestureMotionEventLog`"
+        errorLine1="      gestureMotionEventLog(VERBOSE, &quot;Too many fingers involved.&quot;);"
+        errorLine2="      ~~~~~~~~~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `cancelGesture`"
+        errorLine1="      cancelGesture(event);"
+        errorLine2="      ~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `gestureMotionEventLog`"
+        errorLine1="      gestureMotionEventLog(VERBOSE, &quot;The tapping finger is not persistent.&quot;);"
+        errorLine2="      ~~~~~~~~~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `cancelGesture`"
+        errorLine1="      cancelGesture(event);"
+        errorLine2="      ~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `getState`"
+        errorLine1="    if ((getState() == STATE_GESTURE_STARTED || getState() == STATE_CLEAR)) {"
+        errorLine2="         ~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `getState`"
+        errorLine1="    if ((getState() == STATE_GESTURE_STARTED || getState() == STATE_CLEAR)) {"
+        errorLine2="                                                ~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `gestureMotionEventLog`"
+        errorLine1="      gestureMotionEventLog(VERBOSE, &quot;MotionEvent state's out of sync.&quot;);"
+        errorLine2="      ~~~~~~~~~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `cancelGesture`"
+        errorLine1="      cancelGesture(event);"
+        errorLine2="      ~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `cancelGesture`"
+        errorLine1="      cancelGesture(event);"
+        errorLine2="      ~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `gestureMotionEventLog`"
+        errorLine1="            gestureMotionEventLog(VERBOSE, &quot;Rotating direction mismatches.&quot;);"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `cancelGesture`"
+        errorLine1="            cancelGesture(event);"
+        errorLine2="            ~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `gestureMotionEventLog`"
+        errorLine1="            gestureMotionEventLog(VERBOSE, &quot;Rotating direction mismatches.&quot;);"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `cancelGesture`"
+        errorLine1="            cancelGesture(event);"
+        errorLine2="            ~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `startGesture`"
+        errorLine1="        startGesture(event);"
+        errorLine2="        ~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `gestureMotionEventLog`"
+        errorLine1="      gestureMotionEventLog(VERBOSE, &quot;The tapping finger is not persistent.&quot;);"
+        errorLine2="      ~~~~~~~~~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `cancelGesture`"
+        errorLine1="      cancelGesture(event);"
+        errorLine2="      ~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `getState`"
+        errorLine1="    if (getState() == STATE_GESTURE_STARTED || getState() == STATE_CLEAR) {"
+        errorLine2="        ~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `getState`"
+        errorLine1="    if (getState() == STATE_GESTURE_STARTED || getState() == STATE_CLEAR) {"
+        errorLine2="                                               ~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `gestureMotionEventLog`"
+        errorLine1="        gestureMotionEventLog(VERBOSE, &quot;The tapping finger holds too long time.&quot;);"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `cancelGesture`"
+        errorLine1="        cancelGesture(event);"
+        errorLine2="        ~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `gestureMotionEventLog`"
+        errorLine1="      gestureMotionEventLog(VERBOSE, &quot;MotionEvent state's out of sync.&quot;);"
+        errorLine2="      ~~~~~~~~~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `cancelGesture`"
+        errorLine1="      cancelGesture(event);"
+        errorLine2="      ~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `completeAfterDoubleTapTimeout`"
+        errorLine1="      completeAfterDoubleTapTimeout(eventId, event);"
+        errorLine2="      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 33 (current min is 26): `getState`"
+        errorLine1="    if (getState() != STATE_GESTURE_CANCELED) {"
+        errorLine2="        ~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 28 (current min is 26): `android.media.AudioManager#getStreamMinVolume`"
+        errorLine1="    int minVolume = Math.max(audioManager.getStreamMinVolume(streamTypeToAdjust), 1);"
+        errorLine2="                                          ~~~~~~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 28 (current min is 26): `android.media.AudioManager#getStreamMinVolume`"
+        errorLine1="    int minVolume = Math.max(audioManager.getStreamMinVolume(STREAM_ACCESSIBILITY), 1);"
+        errorLine2="                                          ~~~~~~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 30 (current min is 26): `android.accessibilityservice.AccessibilityService#getSystemActions`"
+        errorLine1="    List&lt;AccessibilityAction&gt; actionList = service.getSystemActions();"
+        errorLine2="                                                   ~~~~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 30 (current min is 26): `android.view.accessibility.AccessibilityWindowInfo#getDisplayId`"
+        errorLine1="          &amp;&amp; (windowA.getDisplayId() != windowB.getDisplayId())) {"
+        errorLine2="                      ~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 30 (current min is 26): `android.view.accessibility.AccessibilityWindowInfo#getDisplayId`"
+        errorLine1="          &amp;&amp; (windowA.getDisplayId() != windowB.getDisplayId())) {"
+        errorLine2="                                                ~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 30 (current min is 26): `android.view.accessibility.AccessibilityWindowInfo#getDisplayId`"
+        errorLine1="        return windowA.getDisplayId() - windowB.getDisplayId();"
+        errorLine2="                       ~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Call requires API level 30 (current min is 26): `android.view.accessibility.AccessibilityWindowInfo#getDisplayId`"
+        errorLine1="        return windowA.getDisplayId() - windowB.getDisplayId();"
+        errorLine2="                                                ~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="Field requires API level 29 (current min is 26): `android.graphics.Insets#NONE`"
+        errorLine1="    return Insets.NONE;"
+        errorLine2="           ~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="`@android:color/system_neutral1_900` requires API level 31 (current min is 26)"
+        errorLine1="  &lt;color name=&quot;a11y_wear_material_color_primary&quot;&gt;@android:color/system_neutral1_900&lt;/color&gt;"
+        errorLine2="                                                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="`@android:color/system_neutral1_50` requires API level 31 (current min is 26)"
+        errorLine1="  &lt;color name=&quot;a11y_wear_material_color_on_primary&quot;&gt;@android:color/system_neutral1_50&lt;/color&gt;"
+        errorLine2="                                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="`@android:color/system_accent1_600` requires API level 31 (current min is 26)"
+        errorLine1="  &lt;color name=&quot;a11y_wear_material_color_primary_variant&quot;&gt;@android:color/system_accent1_600&lt;/color&gt;"
+        errorLine2="                                                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="`@android:color/system_neutral2_700` requires API level 31 (current min is 26)"
+        errorLine1="  &lt;color name=&quot;a11y_wear_material_color_secondary&quot;&gt;@android:color/system_neutral2_700&lt;/color&gt;"
+        errorLine2="                                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="`@android:color/system_neutral2_200` requires API level 31 (current min is 26)"
+        errorLine1="  &lt;color name=&quot;a11y_wear_material_color_on_secondary&quot;&gt;@android:color/system_neutral2_200&lt;/color&gt;"
+        errorLine2="                                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="`@android:color/system_neutral2_200` requires API level 31 (current min is 26)"
+        errorLine1="  &lt;color name=&quot;a11y_wear_material_color_secondary_variant&quot;&gt;@android:color/system_neutral2_200&lt;/color&gt;"
+        errorLine2="                                                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="`@android:color/system_neutral1_10` requires API level 31 (current min is 26)"
+        errorLine1="  &lt;color name=&quot;a11y_wear_material_color_surface&quot;&gt;@android:color/system_neutral1_10&lt;/color&gt;"
+        errorLine2="                                                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="`@android:color/system_neutral1_800` requires API level 31 (current min is 26)"
+        errorLine1="  &lt;color name=&quot;a11y_wear_material_color_on_surface&quot;&gt;@android:color/system_neutral1_800&lt;/color&gt;"
+        errorLine2="                                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+    </issue>
+
+    <issue
+        id="NewApi"
+        message="`@android:color/system_neutral1_800` requires API level 31 (current min is 26)"
+        errorLine1="  &lt;color name=&quot;a11y_wear_material_color_surface_variant&quot;&gt;@android:color/system_neutral1_800&lt;/color&gt;"
+        errorLine2="                                                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+    </issue>
+
+</issues>

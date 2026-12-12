@@ -56,7 +56,7 @@ public class RuleCopyText extends NodeMenuRule {
 
   @Override
   public boolean accept(Context context, AccessibilityNodeInfoCompat node) {
-    return !textOf(node).isEmpty();
+    return textOf(node).length() > 0;
   }
 
   @Override
@@ -69,7 +69,9 @@ public class RuleCopyText extends NodeMenuRule {
       Context context, AccessibilityNodeInfoCompat node, boolean includeAncestors) {
     List<ContextMenuItem> items = new ArrayList<>();
     final CharSequence text = textOf(node);
-    if (text.isEmpty()) {
+    // TalkBack OV: CharSequence.isEmpty() is a Java 15 default method, only present from API 35, so
+    // calling it here killed the service on Android 12 every time a node hint was spoken.
+    if (text.length() == 0) {
       return items;
     }
     ContextMenuItem item =

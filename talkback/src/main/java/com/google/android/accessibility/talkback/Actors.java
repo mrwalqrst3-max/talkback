@@ -59,6 +59,7 @@ import com.google.android.accessibility.talkback.Feedback.Label;
 import com.google.android.accessibility.talkback.Feedback.Language;
 import com.google.android.accessibility.talkback.Feedback.NodeAction;
 import com.google.android.accessibility.talkback.Feedback.PassThroughMode;
+import com.google.android.accessibility.talkback.Feedback.ReadScreen;
 import com.google.android.accessibility.talkback.Feedback.ScreenOverviewResult;
 import com.google.android.accessibility.talkback.Feedback.Scroll;
 import com.google.android.accessibility.talkback.Feedback.ServiceFlag;
@@ -92,6 +93,8 @@ import com.google.android.accessibility.talkback.actor.LanguageActor;
 import com.google.android.accessibility.talkback.actor.NodeActionPerformer;
 import com.google.android.accessibility.talkback.actor.NumberAdjustor;
 import com.google.android.accessibility.talkback.actor.PassThroughModeActor;
+import com.google.android.accessibility.talkback.actor.ScreenReadActor;
+import com.google.android.accessibility.talkback.actor.WhereAmIActor;
 import com.google.android.accessibility.talkback.actor.SpeechRateAndPitchActor;
 import com.google.android.accessibility.talkback.actor.SystemActionPerformer;
 import com.google.android.accessibility.talkback.actor.TalkBackUIActor;
@@ -144,6 +147,8 @@ class Actors {
   private final DimScreenActor dimmer;
   private final SpeechControllerImpl speaker;
   private final FullScreenReadActor continuousReader;
+  private final ScreenReadActor screenReader;
+  private final WhereAmIActor whereAmI;
   private final FeedbackController soundAndVibration;
   private final AutoScrollActor scroller;
   private final FocusActor focuser;
@@ -210,7 +215,9 @@ class Actors {
       TouchLatencyAdjustor touchLatencyAdjustor,
       ServiceFlagRequester serviceFlagRequester,
       BrailleDisplayActor brailleDisplayActor,
-      InputDeviceMonitor inputDeviceMonitor) {
+      InputDeviceMonitor inputDeviceMonitor,
+      ScreenReadActor screenReader,
+      WhereAmIActor whereAmIActor) {
     this.context = context;
     this.analytics = analytics;
     this.accessibilityFocusMonitor = accessibilityFocusMonitor;
@@ -244,6 +251,8 @@ class Actors {
     this.touchLatencyAdjustor = touchLatencyAdjustor;
     this.brailleDisplayActor = brailleDisplayActor;
     this.inputDeviceMonitor = inputDeviceMonitor;
+    this.screenReader = screenReader;
+    this.whereAmI = whereAmIActor;
 
     actorState =
         new ActorStateWritable(
@@ -260,7 +269,9 @@ class Actors {
             labeler.stateReader(),
             geminiActor.state,
             universalSearchActor.state,
-            editor.state);
+            editor.state,
+            screenReader.state,
+            whereAmI.state);
     // Focuser stores some actor-state in ActorState, because focuser does not use that state
     // internally, only for communication to interpreters.
     this.focuser.setActorState(actorState);
@@ -283,6 +294,8 @@ class Actors {
     scroller.setPipeline(pipelineFeedbackReturner);
     dimmer.setPipeline(pipelineFeedbackReturner);
     continuousReader.setPipeline(pipelineFeedbackReturner);
+    screenReader.setPipeline(pipelineFeedbackReturner);
+    whereAmI.setPipeline(pipelineFeedbackReturner);
     directionNavigator.setPipeline(pipelineFeedbackReturner);
     editor.setPipeline(pipelineFeedbackReturner);
     focuser.setPipeline(pipelineFeedbackReturner);
@@ -331,6 +344,14 @@ class Actors {
     }
 
     // Continuous reading
+    @Nullable ReadScreen readScreen = part.readScreen();
+    if (readScreen != null && readScreen.action() != null) {
+      switch (readScreen.action()) {
+        case READ -> screenReader.readScreen(eventId);
+        case READ_LITERAL -> screenReader.readLiteral(eventId);
+      }
+    }
+
     @Nullable ContinuousRead continuousRead = part.continuousRead();
     if (continuousRead != null && continuousRead.action() != null) {
       switch (continuousRead.action()) {

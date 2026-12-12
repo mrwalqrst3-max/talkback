@@ -25,6 +25,8 @@ import com.google.android.accessibility.talkback.actor.FullScreenReadActor;
 import com.google.android.accessibility.talkback.actor.LanguageActor;
 import com.google.android.accessibility.talkback.actor.NodeActionPerformer;
 import com.google.android.accessibility.talkback.actor.PassThroughModeActor;
+import com.google.android.accessibility.talkback.actor.ScreenReadActor;
+import com.google.android.accessibility.talkback.actor.WhereAmIActor;
 import com.google.android.accessibility.talkback.actor.SpeechRateAndPitchActor;
 import com.google.android.accessibility.talkback.actor.TextEditActor;
 import com.google.android.accessibility.talkback.actor.gemini.GeminiActor;
@@ -119,6 +121,12 @@ public class ActorStateWritable {
   /** Read-only on0demand data-reader for text edit state data. */
   public final TextEditActor.State editState;
 
+  /** Read-only on-demand data-reader for whole-screen reading state data. */
+  public final ScreenReadActor.State screenReadState;
+
+  /** Read-only on-demand data-reader for "where am I". */
+  public final WhereAmIActor.State whereAmIState;
+
   //////////////////////////////////////////////////////////////////////////
   // Construction methods
 
@@ -136,7 +144,9 @@ public class ActorStateWritable {
       LabelManager.State labelerState,
       GeminiActor.State geminiState,
       UniversalSearchActor.State searchState,
-      TextEditActor.State editState) {
+      TextEditActor.State editState,
+      ScreenReadActor.State screenReadState,
+      WhereAmIActor.State whereAmIState) {
     this.dimScreen = dimScreen;
     this.speechState = speechState;
     this.continuousRead = continuousRead;
@@ -151,6 +161,8 @@ public class ActorStateWritable {
     this.geminiState = geminiState;
     this.searchState = searchState;
     this.editState = editState;
+    this.screenReadState = screenReadState;
+    this.whereAmIState = whereAmIState;
   }
 
   //////////////////////////////////////////////////////////////////////////

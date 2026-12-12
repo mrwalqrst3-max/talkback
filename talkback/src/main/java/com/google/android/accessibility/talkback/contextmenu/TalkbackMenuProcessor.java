@@ -180,6 +180,14 @@ public class TalkbackMenuProcessor {
     setSkipRefocusAndWindowAnnounce(menu, R.id.spell_last_utterance, true);
     setSkipRefocusAndWindowAnnounce(menu, R.id.repeat_last_utterance, true);
     setSkipRefocusAndWindowAnnounce(menu, R.id.copy_last_utterance_to_clipboard, true);
+    // TalkBack OV: read screen as text, read item literally, where am I.
+    setMenuItemDeferredType(menu, R.id.read_screen, DeferredType.ACCESSIBILITY_FOCUS_RECEIVED);
+    setSkipRefocusAndWindowAnnounce(menu, R.id.read_screen, true);
+    setMenuItemDeferredType(
+        menu, R.id.read_screen_literal, DeferredType.ACCESSIBILITY_FOCUS_RECEIVED);
+    setSkipRefocusAndWindowAnnounce(menu, R.id.read_screen_literal, true);
+    setMenuItemDeferredType(menu, R.id.where_am_i, DeferredType.ACCESSIBILITY_FOCUS_RECEIVED);
+    setSkipRefocusAndWindowAnnounce(menu, R.id.where_am_i, true);
     setSkipRefocusAndWindowAnnounce(menu, R.id.audio_ducking, true);
     setSkipRefocusAndWindowAnnounce(menu, R.id.sound_feedback, true);
     setSkipRefocusAndWindowAnnounce(menu, R.id.vibration_feedback, true);
@@ -245,6 +253,23 @@ public class TalkbackMenuProcessor {
             R.string.pref_show_context_menu_find_on_screen_setting_key,
             R.bool.pref_show_context_menu_find_on_screen_default)) {
       menu.removeItem(R.id.screen_search);
+    }
+
+    // TalkBack OV: the whole-screen reading commands and where-am-I are removed when turned off.
+    if (!showMenuItem(
+        R.string.pref_show_context_menu_read_screen_setting_key,
+        R.bool.pref_show_context_menu_read_screen_default)) {
+      menu.removeItem(R.id.read_screen);
+    }
+    if (!showMenuItem(
+        R.string.pref_show_context_menu_read_screen_literal_setting_key,
+        R.bool.pref_show_context_menu_read_screen_literal_default)) {
+      menu.removeItem(R.id.read_screen_literal);
+    }
+    if (!showMenuItem(
+        R.string.pref_show_context_menu_where_am_i_setting_key,
+        R.bool.pref_show_context_menu_where_am_i_default)) {
+      menu.removeItem(R.id.where_am_i);
     }
 
     // Removes voice command if phone is locked, Setup Wizard doesn't complete or uncheck show item,

@@ -175,6 +175,11 @@ public abstract class Feedback {
         .setVoiceRecognition(VoiceRecognition.create(action, checkDialog, nodeMenuShortcut));
   }
 
+  /** TalkBack OV: reads the whole screen as text, or one item exactly as written. */
+  public static Part.Builder readScreen(ReadScreen.Action action) {
+    return Part.builder().setReadScreen(ReadScreen.create(action));
+  }
+
   public static Part.Builder continuousRead(ContinuousRead.Action action) {
     return Part.builder().setContinuousRead(ContinuousRead.create(action));
   }
@@ -915,6 +920,8 @@ public abstract class Feedback {
 
     public abstract @Nullable ContinuousRead continuousRead();
 
+    public abstract @Nullable ReadScreen readScreen();
+
     // Some redundancy, since Speech.speechOptions can also contain sound and vibration.
     public abstract @Nullable Sound sound();
 
@@ -1050,6 +1057,8 @@ public abstract class Feedback {
       public abstract Builder setVoiceRecognition(VoiceRecognition voiceRecognition);
 
       public abstract Builder setContinuousRead(ContinuousRead continuousRead);
+
+      public abstract Builder setReadScreen(ReadScreen readScreen);
 
       public abstract Builder setSound(Sound sound);
 
@@ -1363,6 +1372,25 @@ public abstract class Feedback {
 
   /** Inner data-structure for continuous-reading feedback. */
   @AutoValue
+  /** Inner data-structure for the whole-screen reading commands. */
+  @AutoValue
+  public abstract static class ReadScreen {
+
+    /** Types of read-screen actions. */
+    public enum Action {
+      /** Reads every readable part of the screen as one text, in reading order. */
+      READ,
+      /** Reads one item back exactly as written, with no pronunciation processing. */
+      READ_LITERAL,
+    }
+
+    public static ReadScreen create(ReadScreen.Action action) {
+      return new AutoValue_Feedback_ReadScreen(action);
+    }
+
+    public abstract ReadScreen.Action action();
+  }
+
   public abstract static class ContinuousRead {
     /** Types of exclusive continuous-reading actions. */
     public enum Action {

@@ -12,6 +12,7 @@
     <item name="talkback_menu_listview" type="id"/>
     <item name="image_caption_menu" type="id"/>
     <item name="summarize_view_menu" type="id"/>
+    <item name="where_am_i" type="id"/>
     <item name="typo_suggestions_menu" type="id"/>
     <item name="text_formatting" type="id" />
 

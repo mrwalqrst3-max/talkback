@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ported from the Backtalk fork (Apache 2.0): read screen, read item literally, where am I. -->
+<resources>
+    <string name="pref_show_context_menu_read_screen_setting_key" translatable="false">pref_read_screen_menu_setting_key</string>
+    <string name="pref_show_context_menu_read_screen_literal_setting_key" translatable="false">pref_read_screen_literal_menu_setting_key</string>
+    <string name="pref_show_context_menu_where_am_i_setting_key" translatable="false">pref_where_am_i_menu_setting_key</string>
+    <string name="read_screen_empty">Nothing to read on this screen.</string>
+    <string name="where_am_i_bottom">bottom of the screen</string>
+    <string name="where_am_i_left">left</string>
+    <string name="where_am_i_middle">middle of the screen</string>
+    <string name="where_am_i_position">Item %1$d of %2$d</string>
+    <string name="where_am_i_right">right</string>
+    <string name="where_am_i_separator">, </string>
+    <string name="where_am_i_top">top of the screen</string>
+    <string name="where_am_i_unknown">I cannot tell where this is.</string>
+    <string name="title_read_screen">Read screen as text</string>
+    <string name="title_read_screen_literal">Read item literally</string>
+    <string name="title_where_am_i">Where am I</string>
+    <string name="summary_read_screen">Read everything on the screen as one continuous text, with a short pause between items.</string>
+    <string name="summary_read_screen_literal">Read the focused item exactly as written, one character at a time, with no pronunciation changes.</string>
+    <string name="summary_where_am_i">Say the focused item\'s place in the reading order, then the part of the screen it is in</string>
+</resources>

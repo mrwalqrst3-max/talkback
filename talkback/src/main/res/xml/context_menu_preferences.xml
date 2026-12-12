@@ -231,4 +231,19 @@
             app:singleLineTitle="false"
             android:summary="@string/summary_braile_display_preferences"/>
     </com.google.android.accessibility.material.preference.AccessibilitySuitePreferenceCategory>
+    <com.google.android.accessibility.material.preference.AccessibilitySuiteSwitchPreference
+        android:defaultValue="@bool/pref_show_context_menu_read_screen_default"
+        android:key="@string/pref_show_context_menu_read_screen_setting_key"
+        android:title="@string/title_read_screen"
+        android:summary="@string/summary_read_screen"/>
+    <com.google.android.accessibility.material.preference.AccessibilitySuiteSwitchPreference
+        android:defaultValue="@bool/pref_show_context_menu_read_screen_literal_default"
+        android:key="@string/pref_show_context_menu_read_screen_literal_setting_key"
+        android:title="@string/title_read_screen_literal"
+        android:summary="@string/summary_read_screen_literal"/>
+    <com.google.android.accessibility.material.preference.AccessibilitySuiteSwitchPreference
+        android:defaultValue="@bool/pref_show_context_menu_where_am_i_default"
+        android:key="@string/pref_show_context_menu_where_am_i_setting_key"
+        android:title="@string/title_where_am_i"
+        android:summary="@string/summary_where_am_i"/>
 </PreferenceScreen>

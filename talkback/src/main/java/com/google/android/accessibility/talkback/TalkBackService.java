@@ -119,6 +119,8 @@ import com.google.android.accessibility.talkback.actor.LanguageActor;
 import com.google.android.accessibility.talkback.actor.NodeActionPerformer;
 import com.google.android.accessibility.talkback.actor.NumberAdjustor;
 import com.google.android.accessibility.talkback.actor.PassThroughModeActor;
+import com.google.android.accessibility.talkback.actor.ScreenReadActor;
+import com.google.android.accessibility.talkback.actor.WhereAmIActor;
 import com.google.android.accessibility.talkback.actor.SpeechRateAndPitchActor;
 import com.google.android.accessibility.talkback.actor.SystemActionPerformer;
 import com.google.android.accessibility.talkback.actor.TalkBackUIActor;
@@ -607,6 +609,8 @@ public class TalkBackService extends AccessibilityServiceCompat
   private Compositor compositor;
   private DirectionNavigationActor.StateReader directionNavigationActorStateReader;
   private FullScreenReadActor fullScreenReadActor;
+  private ScreenReadActor screenReadActor;
+  private WhereAmIActor whereAmIActor;
   private GeminiActor geminiActor;
   private EditTextActionHistory editTextActionHistory;
 
@@ -1905,6 +1909,8 @@ public class TalkBackService extends AccessibilityServiceCompat
     fullScreenReadActor =
         new FullScreenReadActor(
             accessibilityFocusMonitor, this, speechController, screenStateMonitor.state);
+    screenReadActor = new ScreenReadActor(this);
+    whereAmIActor = new WhereAmIActor(this);
     dimScreenController =
         new DimScreenActor(this, universalSearchActor, gestureShortcutMapping, dimScreenNotifier);
 
@@ -2035,7 +2041,9 @@ public class TalkBackService extends AccessibilityServiceCompat
                 new TouchLatencyAdjustor(this),
                 this::requestServiceFlag,
                 new BrailleDisplayActor(() -> brailleDisplay),
-                inputDeviceMonitor),
+                inputDeviceMonitor,
+                screenReadActor,
+                whereAmIActor),
             proximitySensorMonitor,
             speechController,
             diagnosticOverlayController,
@@ -2476,6 +2484,11 @@ public class TalkBackService extends AccessibilityServiceCompat
           .apply();
     }
     compositor.setUserPreferredLanguage(locale);
+  }
+
+  /** TalkBack OV: the "where am I" actor, used by the TalkBack menu. */
+  public WhereAmIActor getWhereAmIActor() {
+    return whereAmIActor;
   }
 
   public ListMenuManager getMenuManager() {

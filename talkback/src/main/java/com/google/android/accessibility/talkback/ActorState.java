@@ -25,6 +25,8 @@ import com.google.android.accessibility.talkback.actor.FullScreenReadActor;
 import com.google.android.accessibility.talkback.actor.LanguageActor;
 import com.google.android.accessibility.talkback.actor.NodeActionPerformer;
 import com.google.android.accessibility.talkback.actor.PassThroughModeActor;
+import com.google.android.accessibility.talkback.actor.ScreenReadActor;
+import com.google.android.accessibility.talkback.actor.WhereAmIActor;
 import com.google.android.accessibility.talkback.actor.SpeechRateAndPitchActor;
 import com.google.android.accessibility.talkback.actor.TextEditActor;
 import com.google.android.accessibility.talkback.actor.gemini.GeminiActor;
@@ -69,6 +71,14 @@ public final class ActorState {
 
   public AccessibilityFocusActionHistory.Reader getFocusHistory() {
     return writable.focusHistory;
+  }
+
+  public WhereAmIActor.State getWhereAmI() {
+    return writable.whereAmIState;
+  }
+
+  public ScreenReadActor.State getScreenRead() {
+    return writable.screenReadState;
   }
 
   public @Nullable InputFocusActionRecord getInputFocusActionRecord() {

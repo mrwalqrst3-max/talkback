@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <bool name="pref_show_context_menu_read_screen_default">true</bool>
+    <bool name="pref_show_context_menu_read_screen_literal_default">true</bool>
+    <bool name="pref_show_context_menu_where_am_i_default">true</bool>
+</resources>

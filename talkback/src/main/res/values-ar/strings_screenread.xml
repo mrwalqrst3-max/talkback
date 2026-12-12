@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="read_screen_empty">لا يوجد ما يُقرأ في هذه الشاشة.</string>
+    <string name="where_am_i_bottom">أسفل الشاشة</string>
+    <string name="where_am_i_left">شمال</string>
+    <string name="where_am_i_middle">وسط الشاشة</string>
+    <string name="where_am_i_position">العنصر %1$d من %2$d</string>
+    <string name="where_am_i_right">يمين</string>
+    <string name="where_am_i_separator">، </string>
+    <string name="where_am_i_top">أعلى الشاشة</string>
+    <string name="where_am_i_unknown">لا أستطيع تحديد الموضع.</string>
+    <string name="title_read_screen">قراءة الشاشة كنص</string>
+    <string name="title_read_screen_literal">قراءة العنصر حرفيًا</string>
+    <string name="title_where_am_i">أين أنا</string>
+    <string name="summary_read_screen">‏قراءة كل ما في الشاشة كنص واحد متصل، مع وقفة قصيرة بين العناصر.</string>
+    <string name="summary_read_screen_literal">‏قراءة العنصر الذي عليه التركيز كما هو، حرفًا حرفًا، بلا تغيير في النطق.</string>
+    <string name="summary_where_am_i">قل موضع العنصر المحدد في ترتيب القراءة، ثم جزء الشاشة الذي هو فيه</string>
+</resources>

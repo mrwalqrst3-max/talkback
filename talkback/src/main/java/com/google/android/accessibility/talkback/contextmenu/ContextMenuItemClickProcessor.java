@@ -38,6 +38,7 @@ import androidx.annotation.StringRes;
 import androidx.annotation.VisibleForTesting;
 import com.android.talkback.TalkBackPreferencesActivity;
 import com.google.android.accessibility.talkback.Feedback;
+import com.google.android.accessibility.talkback.actor.WhereAmIActor;
 import com.google.android.accessibility.talkback.Feedback.TriggerIntent.Action;
 import com.google.android.accessibility.talkback.Pipeline;
 import com.google.android.accessibility.talkback.R;
@@ -85,7 +86,10 @@ public class ContextMenuItemClickProcessor {
     }
     final int itemId = menuItem.getItemId();
 
-    return (itemId == R.id.read_from_top)
+    return (itemId == R.id.read_screen)
+        || (itemId == R.id.read_screen_literal)
+        || (itemId == R.id.where_am_i)
+        || (itemId == R.id.read_from_top)
         || (itemId == R.id.read_from_current)
         || (itemId == R.id.repeat_last_utterance)
         || (itemId == R.id.spell_last_utterance)
@@ -115,7 +119,17 @@ public class ContextMenuItemClickProcessor {
     EventId eventId = EVENT_ID_UNTRACKED; // Currently not tracking performance for menu events.
 
     final int itemId = menuItem.getItemId();
-    if (itemId == R.id.read_from_top) {
+    if (itemId == R.id.read_screen) {
+      pipeline.returnFeedback(eventId, Feedback.readScreen(Feedback.ReadScreen.Action.READ));
+    } else if (itemId == R.id.read_screen_literal) {
+      pipeline.returnFeedback(
+          eventId, Feedback.readScreen(Feedback.ReadScreen.Action.READ_LITERAL));
+    } else if (itemId == R.id.where_am_i) {
+      WhereAmIActor whereAmIActor = service.getWhereAmIActor();
+      if (whereAmIActor != null) {
+        whereAmIActor.describe(eventId);
+      }
+    } else if (itemId == R.id.read_from_top) {
       pipeline.returnFeedback(eventId, Feedback.continuousRead(START_AT_TOP));
     } else if (itemId == R.id.read_from_current) {
       pipeline.returnFeedback(eventId, Feedback.continuousRead(START_AT_CURSOR));

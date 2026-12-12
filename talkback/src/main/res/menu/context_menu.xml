@@ -10,6 +10,18 @@
       android:orderInCategory="9"
       android:title="@string/shortcut_read_from_current" />
   <item
+      android:id="@+id/read_screen"
+      android:orderInCategory="10"
+      android:title="@string/title_read_screen" />
+  <item
+      android:id="@+id/read_screen_literal"
+      android:orderInCategory="11"
+      android:title="@string/title_read_screen_literal" />
+  <item
+      android:id="@+id/where_am_i"
+      android:orderInCategory="12"
+      android:title="@string/title_where_am_i" />
+  <item
       android:id="@+id/copy_last_utterance_to_clipboard"
       android:orderInCategory="10"
       android:title="@string/title_copy_last_spoken_phrase" />

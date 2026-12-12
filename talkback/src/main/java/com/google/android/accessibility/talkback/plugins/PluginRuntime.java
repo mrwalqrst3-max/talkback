@@ -16,6 +16,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import com.google.android.accessibility.talkback.R;
 import org.luaj.vm2.Globals;
 import org.luaj.vm2.LuaError;
 import org.luaj.vm2.LuaValue;
@@ -91,11 +92,11 @@ public final class PluginRuntime {
     final PluginManager manager = new PluginManager(context);
     final PluginInfo info = manager.find(name);
     if (info == null) {
-      report("plugin not found: " + name);
+      report(appContext.getString(R.string.plugin_not_found, name));
       return false;
     }
     if (!info.enabled) {
-      report("plugin " + info.name + " is disabled");
+      report(appContext.getString(R.string.plugin_is_disabled, info.name));
       return false;
     }
     final JieshuoServiceFacade facadeToUse = serviceFacade != null ? serviceFacade : facade;
@@ -119,7 +120,7 @@ public final class PluginRuntime {
       file = new File(new PluginManager(context).pluginsDir(), path);
     }
     if (!file.isFile()) {
-      report("script not found: " + path);
+      report(appContext.getString(R.string.plugin_script_not_found, path));
       return null;
     }
     String pluginName = file.getParentFile() == null ? "" : file.getParentFile().getName();
@@ -146,11 +147,11 @@ public final class PluginRuntime {
       LuaValue result = chunk.call();
       return toJava(result);
     } catch (LuaError error) {
-      report("plugin error in " + info.name + ": " + error.getMessage());
+      report(appContext.getString(R.string.plugin_error, info.name, String.valueOf(error.getMessage())));
       Log.w(TAG, "plugin error", error);
       return null;
     } catch (IOException error) {
-      report("cannot read " + file.getName() + ": " + error.getMessage());
+      report(appContext.getString(R.string.plugin_cannot_read, file.getName(), String.valueOf(error.getMessage())));
       return null;
     } finally {
       globals.set("node", LuaValue.NIL);

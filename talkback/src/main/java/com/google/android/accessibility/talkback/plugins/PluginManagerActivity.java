@@ -18,14 +18,15 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 import androidx.core.content.FileProvider;
+import com.google.android.accessibility.talkback.R;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.List;
 
 /**
- * Minimal plugin manager: import a .ppk, list installed plugins, run, edit, enable or disable,
- * export and delete. Every control is a real button with a spoken label so TalkBack can drive it.
+ * Plugin manager: import a .ppk, list installed plugins, run, edit, enable or disable, export and
+ * delete. Every control is a real button with a spoken label so TalkBack can drive it.
  */
 public class PluginManagerActivity extends Activity {
 
@@ -49,50 +50,46 @@ public class PluginManagerActivity extends Activity {
     root.setPadding(pad, pad, pad, pad);
 
     TextView title = new TextView(this);
-    title.setText("TalkBack plugins");
+    title.setText(R.string.plugin_manager_title);
     title.setTextSize(22);
     root.addView(title);
 
     status = new TextView(this);
-    status.setText("No plugins installed yet.");
+    status.setText(R.string.plugin_manager_none);
     root.addView(status);
 
     Button importButton = new Button(this);
-    importButton.setText("Import plugin package");
-    importButton.setContentDescription("Import a .ppk plugin package from a file");
+    importButton.setText(R.string.plugin_import);
+    importButton.setContentDescription(getString(R.string.plugin_import_desc));
     importButton.setOnClickListener(v -> pickPackage());
     root.addView(importButton);
 
     Button sampleButton = new Button(this);
-    sampleButton.setText("Install sample plugin");
-    sampleButton.setContentDescription("Install the bundled sample plugin hello-tts");
+    sampleButton.setText(R.string.plugin_install_sample);
+    sampleButton.setContentDescription(getString(R.string.plugin_install_sample_desc));
     sampleButton.setOnClickListener(v -> installSample());
     root.addView(sampleButton);
-
-    TextView about = new TextView(this);
-    about.setText(
-        "TalkBack OV. This version is modified and developed by team Obsidian Vanguard, based on"
-            + " Google TalkBack, which is licensed under the Apache License 2.0. Original work"
-            + " copyright Google Inc. The changes made in this build are listed in the NOTICE file"
-            + " in the source repository.");
-    about.setContentDescription("About this build. " + about.getText());
-    root.addView(about);
-
-    Button site = new Button(this);
-    site.setText("Obsidian Vanguard website");
-    site.setContentDescription("Open the Obsidian Vanguard website in a browser");
-    site.setOnClickListener(v -> {
-      Intent browser = new Intent(Intent.ACTION_VIEW, Uri.parse(OBSIDIAN_VANGUARD_URL));
-      browser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-      startActivity(browser);
-    });
-    root.addView(site);
 
     listContainer = new LinearLayout(this);
     listContainer.setOrientation(LinearLayout.VERTICAL);
     ScrollView scroll = new ScrollView(this);
     scroll.addView(listContainer);
     root.addView(scroll, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+
+    TextView about = new TextView(this);
+    about.setText(R.string.plugin_about);
+    about.setContentDescription(getString(R.string.plugin_about_desc, getString(R.string.plugin_about)));
+    root.addView(about);
+
+    Button site = new Button(this);
+    site.setText(R.string.plugin_site);
+    site.setContentDescription(getString(R.string.plugin_site_desc));
+    site.setOnClickListener(v -> {
+      Intent browser = new Intent(Intent.ACTION_VIEW, Uri.parse(OBSIDIAN_VANGUARD_URL));
+      browser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+      startActivity(browser);
+    });
+    root.addView(site);
 
     setContentView(root);
     refresh();
@@ -108,23 +105,23 @@ public class PluginManagerActivity extends Activity {
     listContainer.removeAllViews();
     List<PluginInfo> plugins = manager.list();
     if (plugins.isEmpty()) {
-      status.setText("No plugins installed yet.");
+      status.setText(R.string.plugin_manager_none);
       return;
     }
-    status.setText(plugins.size() + " plugin(s) installed.");
+    status.setText(getString(R.string.plugin_manager_count, plugins.size()));
     for (PluginInfo plugin : plugins) {
       LinearLayout row = new LinearLayout(this);
       row.setOrientation(LinearLayout.HORIZONTAL);
 
       Button run = new Button(this);
-      run.setText(plugin.name);
-      run.setContentDescription("Run plugin " + plugin.displayLabel());
+      run.setText(plugin.displayLabel(this));
+      run.setContentDescription(getString(R.string.plugin_run, plugin.displayLabel(this)));
       run.setOnClickListener(v -> runPlugin(plugin));
       row.addView(run, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
       Button options = new Button(this);
-      options.setText("Options");
-      options.setContentDescription("Options for plugin " + plugin.name);
+      options.setText(R.string.plugin_options);
+      options.setContentDescription(getString(R.string.plugin_options_desc, plugin.name));
       options.setOnClickListener(v -> showOptions(plugin));
       row.addView(options);
 
@@ -134,24 +131,30 @@ public class PluginManagerActivity extends Activity {
 
   private void runPlugin(PluginInfo plugin) {
     if (!plugin.enabled) {
-      toast("Plugin " + plugin.name + " is disabled");
+      toast(getString(R.string.plugin_disabled_toast, plugin.name));
       return;
     }
     boolean started =
-        PluginRuntime.runPlugin(this, plugin.name, PluginRuntime.host().currentFocusNode(),
-            PluginRuntime.facade());
-    toast(started ? "Running " + plugin.name : "Could not run " + plugin.name);
+        PluginRuntime.runPlugin(
+            this, plugin.name, PluginRuntime.host().currentFocusNode(), PluginRuntime.facade());
+    toast(
+        started
+            ? getString(R.string.plugin_running_toast, plugin.name)
+            : getString(R.string.plugin_run_failed_toast, plugin.name));
   }
 
   private void showOptions(PluginInfo plugin) {
-    String assigned = PluginGestures.assigned(this);
+    boolean isAssigned = plugin.name.equals(PluginGestures.assigned(this));
     String[] items =
         new String[] {
-          plugin.enabled ? "Disable" : "Enable",
-          "Edit main.lua",
-          "Use for the Run plugin gesture" + (plugin.name.equals(assigned) ? " (current)" : ""),
-          "Export .ppk",
-          "Delete"
+          getString(plugin.enabled ? R.string.plugin_disable : R.string.plugin_enable),
+          getString(R.string.plugin_edit),
+          getString(
+              isAssigned
+                  ? R.string.plugin_use_for_gesture_current
+                  : R.string.plugin_use_for_gesture),
+          getString(R.string.plugin_export),
+          getString(R.string.plugin_delete)
         };
     new AlertDialog.Builder(this)
         .setTitle(plugin.name)
@@ -169,7 +172,8 @@ public class PluginManagerActivity extends Activity {
               break;
             case 2:
               PluginGestures.assign(this, plugin.name);
-              toast(plugin.name + " now runs from the Run plugin gesture");
+              toast(getString(R.string.plugin_gesture_assigned, plugin.name));
+              refresh();
               break;
             case 3:
               exportPlugin(plugin);
@@ -184,30 +188,29 @@ public class PluginManagerActivity extends Activity {
 
   private void confirmDelete(PluginInfo plugin) {
     new AlertDialog.Builder(this)
-        .setTitle("Delete " + plugin.name + "?")
-        .setMessage("The plugin folder is removed from this device.")
-        .setPositiveButton("Delete", (dialog, which) -> {
+        .setTitle(getString(R.string.plugin_delete_title, plugin.name))
+        .setMessage(R.string.plugin_delete_message)
+        .setPositiveButton(R.string.plugin_delete, (dialog, which) -> {
           manager.delete(plugin.name);
           PluginRuntime.clearState(plugin.name);
           refresh();
-          toast("Deleted " + plugin.name);
+          toast(getString(R.string.plugin_deleted_toast, plugin.name));
         })
-        .setNegativeButton("Cancel", null)
+        .setNegativeButton(R.string.plugin_cancel, null)
         .show();
   }
 
   private void exportPlugin(PluginInfo plugin) {
     try {
       File exported = manager.export(plugin.name);
-      Uri uri =
-          FileProvider.getUriForFile(this, getPackageName() + ".plugins", exported);
+      Uri uri = FileProvider.getUriForFile(this, getPackageName() + ".plugins", exported);
       Intent share = new Intent(Intent.ACTION_SEND);
       share.setType("application/octet-stream");
       share.putExtra(Intent.EXTRA_STREAM, uri);
       share.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-      startActivity(Intent.createChooser(share, "Export " + plugin.name));
+      startActivity(Intent.createChooser(share, getString(R.string.plugin_export_chooser, plugin.name)));
     } catch (IOException | IllegalArgumentException e) {
-      toast("Export failed: " + e.getMessage());
+      toast(getString(R.string.plugin_export_failed, String.valueOf(e.getMessage())));
     }
   }
 
@@ -223,9 +226,9 @@ public class PluginManagerActivity extends Activity {
       PluginInfo info = manager.installBundledSample();
       PluginRuntime.clearState(info.name);
       refresh();
-      toast("Installed " + info.name);
+      toast(getString(R.string.plugin_installed_toast, info.name));
     } catch (IOException e) {
-      toast("Sample install failed: " + e.getMessage());
+      toast(getString(R.string.plugin_sample_failed, String.valueOf(e.getMessage())));
     }
   }
 
@@ -245,15 +248,15 @@ public class PluginManagerActivity extends Activity {
     }
     try (InputStream in = getContentResolver().openInputStream(uri)) {
       if (in == null) {
-        toast("Could not open that file");
+        toast(getString(R.string.plugin_cannot_open_file));
         return;
       }
       PluginInfo info = manager.install(name, in);
       PluginRuntime.clearState(info.name);
       refresh();
-      toast("Imported " + info.name);
+      toast(getString(R.string.plugin_imported_toast, info.name));
     } catch (IOException e) {
-      toast("Import failed: " + e.getMessage());
+      toast(getString(R.string.plugin_import_failed, String.valueOf(e.getMessage())));
     }
   }
 

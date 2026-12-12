@@ -20,6 +20,7 @@ import android.os.Vibrator;
 import android.speech.tts.TextToSpeech;
 import android.view.accessibility.AccessibilityNodeInfo;
 import android.widget.Toast;
+import com.google.android.accessibility.talkback.R;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -528,13 +529,11 @@ public class JieshuoServiceFacade {
   }
 
   public boolean click(LuaTable table) {
-    throw new UnsupportedOperationException(
-        "multi-step click tables are not implemented in this build");
+    throw new UnsupportedOperationException(context.getString(R.string.plugin_not_implemented, "multi-step click tables are not implemented in this build"));
   }
 
   public boolean click(LuaTable table, LuaFunction callback) {
-    throw new UnsupportedOperationException(
-        "multi-step click tables are not implemented in this build");
+    throw new UnsupportedOperationException(context.getString(R.string.plugin_not_implemented, "multi-step click tables are not implemented in this build"));
   }
 
   public boolean toLongClick(AccessibilityNodeInfo node) {
@@ -607,43 +606,43 @@ public class JieshuoServiceFacade {
   }
 
   public boolean toNextChar() {
-    throw new UnsupportedOperationException("character granularity is not implemented");
+    throw new UnsupportedOperationException(context.getString(R.string.plugin_not_implemented, "character granularity is not implemented"));
   }
 
   public boolean toPreviousChar() {
-    throw new UnsupportedOperationException("character granularity is not implemented");
+    throw new UnsupportedOperationException(context.getString(R.string.plugin_not_implemented, "character granularity is not implemented"));
   }
 
   public boolean toNextWord() {
-    throw new UnsupportedOperationException("word granularity is not implemented");
+    throw new UnsupportedOperationException(context.getString(R.string.plugin_not_implemented, "word granularity is not implemented"));
   }
 
   public boolean toPreviousWord() {
-    throw new UnsupportedOperationException("word granularity is not implemented");
+    throw new UnsupportedOperationException(context.getString(R.string.plugin_not_implemented, "word granularity is not implemented"));
   }
 
   public boolean toNextLine() {
-    throw new UnsupportedOperationException("line granularity is not implemented");
+    throw new UnsupportedOperationException(context.getString(R.string.plugin_not_implemented, "line granularity is not implemented"));
   }
 
   public boolean toPreviousLine() {
-    throw new UnsupportedOperationException("line granularity is not implemented");
+    throw new UnsupportedOperationException(context.getString(R.string.plugin_not_implemented, "line granularity is not implemented"));
   }
 
   public boolean toNextParagraph() {
-    throw new UnsupportedOperationException("paragraph granularity is not implemented");
+    throw new UnsupportedOperationException(context.getString(R.string.plugin_not_implemented, "paragraph granularity is not implemented"));
   }
 
   public boolean toPreviousParagraph() {
-    throw new UnsupportedOperationException("paragraph granularity is not implemented");
+    throw new UnsupportedOperationException(context.getString(R.string.plugin_not_implemented, "paragraph granularity is not implemented"));
   }
 
   public boolean toNextRow() {
-    throw new UnsupportedOperationException("row moves are not implemented");
+    throw new UnsupportedOperationException(context.getString(R.string.plugin_not_implemented, "row moves are not implemented"));
   }
 
   public boolean toPreviousRow() {
-    throw new UnsupportedOperationException("row moves are not implemented");
+    throw new UnsupportedOperationException(context.getString(R.string.plugin_not_implemented, "row moves are not implemented"));
   }
 
   public boolean toNextPage() {
@@ -943,7 +942,7 @@ public class JieshuoServiceFacade {
       return null;
     }
     if (name.equalsIgnoreCase(currentPlugin)) {
-      showToast("plugin " + name + " cannot call itself");
+      showToast(context.getString(R.string.plugin_cannot_call_itself, name));
       return null;
     }
     return PluginRuntime.runPlugin(context, name, node, this);
@@ -954,11 +953,11 @@ public class JieshuoServiceFacade {
   }
 
   public Object cmd(String name) {
-    throw new UnsupportedOperationException("the command language is not implemented in this build");
+    throw new UnsupportedOperationException(context.getString(R.string.plugin_not_implemented, "the command language is not implemented in this build"));
   }
 
   public Object cmd(String dir, String name) {
-    throw new UnsupportedOperationException("the command language is not implemented in this build");
+    throw new UnsupportedOperationException(context.getString(R.string.plugin_not_implemented, "the command language is not implemented in this build"));
   }
 
   public boolean tool(String name) {
@@ -990,7 +989,7 @@ public class JieshuoServiceFacade {
           try {
             worker.call();
           } catch (Throwable t) {
-            sendMsg("plugin task error: " + t.getMessage());
+            sendMsg(context.getString(R.string.plugin_task_error, String.valueOf(t.getMessage())));
           }
           if (callback != null) {
             callback.call();
@@ -1030,7 +1029,7 @@ public class JieshuoServiceFacade {
           try {
             worker.call();
           } catch (Throwable t) {
-            sendMsg("plugin timer error: " + t.getMessage());
+            sendMsg(context.getString(R.string.plugin_timer_error, String.valueOf(t.getMessage())));
             stopped[0] = true;
             return;
           }
@@ -1182,19 +1181,19 @@ public class JieshuoServiceFacade {
   }
 
   public boolean sendKeyEvent(int keycode) {
-    throw new UnsupportedOperationException("key events are not implemented in this build");
+    throw new UnsupportedOperationException(context.getString(R.string.plugin_not_implemented, "key events are not implemented in this build"));
   }
 
   public boolean sendKeyEvent(int keycode, int meta) {
-    throw new UnsupportedOperationException("key events are not implemented in this build");
+    throw new UnsupportedOperationException(context.getString(R.string.plugin_not_implemented, "key events are not implemented in this build"));
   }
 
   public void sendKey(String text) {
-    throw new UnsupportedOperationException("key events are not implemented in this build");
+    throw new UnsupportedOperationException(context.getString(R.string.plugin_not_implemented, "key events are not implemented in this build"));
   }
 
   public boolean commitText(String text) {
-    throw new UnsupportedOperationException("IME text commit is not implemented in this build");
+    throw new UnsupportedOperationException(context.getString(R.string.plugin_not_implemented, "IME text commit is not implemented in this build"));
   }
 
   public void startInput() {}
@@ -1206,11 +1205,11 @@ public class JieshuoServiceFacade {
   public void stopInputting() {}
 
   public void getScreenShot(ScreenCaptureListener listener) {
-    throw new UnsupportedOperationException("screen capture is not implemented in this build");
+    throw new UnsupportedOperationException(context.getString(R.string.plugin_not_implemented, "screen capture is not implemented in this build"));
   }
 
   public void ocrScreen(OcrResult.OCRListener listener) {
-    throw new UnsupportedOperationException("OCR is not implemented in this build");
+    throw new UnsupportedOperationException(context.getString(R.string.plugin_not_implemented, "OCR is not implemented in this build"));
   }
 
   public void regEvent(String packageName, LuaFunction function) {
@@ -1232,7 +1231,7 @@ public class JieshuoServiceFacade {
           try {
             function.call();
           } catch (Throwable t) {
-            sendMsg("plugin event error in " + packageName + ": " + t.getMessage());
+            sendMsg(context.getString(R.string.plugin_event_error, packageName, String.valueOf(t.getMessage())));
           }
         });
   }

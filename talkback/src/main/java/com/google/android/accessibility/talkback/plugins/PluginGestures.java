@@ -7,6 +7,7 @@ package com.google.android.accessibility.talkback.plugins;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import com.google.android.accessibility.talkback.R;
 
 /**
  * Binds one installed plugin to TalkBack's "Run plugin" gesture shortcut.
@@ -41,7 +42,7 @@ public final class PluginGestures {
     JieshuoServiceFacade facade = PluginRuntime.facade();
     if (name == null || name.isEmpty()) {
       if (facade != null) {
-        facade.sendMsg("No plugin is assigned to this gesture");
+        facade.sendMsg(context.getString(R.string.plugin_no_gesture_plugin));
       }
       return false;
     }

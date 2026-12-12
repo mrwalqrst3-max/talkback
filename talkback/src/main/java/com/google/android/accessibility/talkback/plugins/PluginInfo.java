@@ -31,7 +31,10 @@ public final class PluginInfo {
     this.mainLua = mainLua;
   }
 
-  public String displayLabel() {
-    return enabled ? name : name + " (disabled)";
+  public String displayLabel(android.content.Context context) {
+    return enabled
+        ? name
+        : context.getString(
+            com.google.android.accessibility.talkback.R.string.plugin_disabled_suffix, name);
   }
 }

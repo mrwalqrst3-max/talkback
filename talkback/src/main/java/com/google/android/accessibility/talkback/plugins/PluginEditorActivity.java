@@ -14,6 +14,7 @@ import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
+import com.google.android.accessibility.talkback.R;
 import java.io.IOException;
 
 /** Plain text editor for a plugin's main.lua. Saving drops the cached Lua state. */
@@ -38,7 +39,7 @@ public class PluginEditorActivity extends Activity {
     root.setPadding(pad, pad, pad, pad);
 
     TextView title = new TextView(this);
-    title.setText("main.lua of " + pluginName);
+    title.setText(getString(R.string.plugin_editor_title, pluginName));
     title.setTextSize(18);
     root.addView(title);
 
@@ -46,18 +47,18 @@ public class PluginEditorActivity extends Activity {
     editor.setTypeface(Typeface.MONOSPACE);
     editor.setGravity(android.view.Gravity.TOP | android.view.Gravity.START);
     editor.setHorizontallyScrolling(false);
-    editor.setContentDescription("Plugin source code");
+    editor.setContentDescription(getString(R.string.plugin_editor_source_desc));
     root.addView(editor, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
 
     Button save = new Button(this);
-    save.setText("Save");
-    save.setContentDescription("Save the plugin source");
+    save.setText(R.string.plugin_save);
+    save.setContentDescription(getString(R.string.plugin_save_desc));
     save.setOnClickListener(v -> save());
     root.addView(save);
 
     Button run = new Button(this);
-    run.setText("Save and run");
-    run.setContentDescription("Save the plugin source and run the plugin");
+    run.setText(R.string.plugin_save_and_run);
+    run.setContentDescription(getString(R.string.plugin_save_and_run_desc));
     run.setOnClickListener(v -> {
       if (save()) {
         PluginRuntime.runPlugin(this, pluginName, PluginRuntime.host().currentFocusNode(),
@@ -82,10 +83,10 @@ public class PluginEditorActivity extends Activity {
     try {
       manager.writeSource(pluginName, editor.getText().toString());
       PluginRuntime.clearState(pluginName);
-      Toast.makeText(this, "Saved " + pluginName, Toast.LENGTH_SHORT).show();
+      Toast.makeText(this, getString(R.string.plugin_saved_toast, pluginName), Toast.LENGTH_SHORT).show();
       return true;
     } catch (IOException e) {
-      Toast.makeText(this, "Save failed: " + e.getMessage(), Toast.LENGTH_LONG).show();
+      Toast.makeText(this, getString(R.string.plugin_save_failed, String.valueOf(e.getMessage())), Toast.LENGTH_LONG).show();
       return false;
     }
   }

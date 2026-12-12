@@ -268,7 +268,7 @@
         <activity
             android:name="com.google.android.accessibility.talkback.plugins.PluginManagerActivity"
             android:exported="true"
-            android:label="TalkBack plugins"
+            android:label="@string/plugin_manager_title"
             android:theme="@android:style/Theme.DeviceDefault">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -279,7 +279,7 @@
         <activity
             android:name="com.google.android.accessibility.talkback.plugins.PluginEditorActivity"
             android:exported="false"
-            android:label="Plugin editor"
+            android:label="@string/plugin_manager_title"
             android:theme="@android:style/Theme.DeviceDefault" />
 
         <provider

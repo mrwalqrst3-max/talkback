@@ -1355,9 +1355,7 @@ public abstract class Feedback {
       START_LISTENING,
       START_LISTENING_IF_SCREEN_NOT_LOCKED,
       STOP_LISTENING,
-      SHOW_COMMAND_LIST,
-      /** TalkBack OV: shows every readable item on the screen as a list. */
-      SHOW_SCREEN_CONTENTS;
+      SHOW_COMMAND_LIST;
     }
 
     public abstract Feedback.VoiceRecognition.Action action();
@@ -2429,6 +2427,8 @@ public abstract class Feedback {
       SHOW_LINK_LIST,
       SHOW_CONTROL_LIST,
       SHOW_TABLE_LIST,
+      /** TalkBack OV: shows every readable item on the screen as a list. */
+      SHOW_SCREEN_CONTENTS,
     }
 
     public abstract Action action();

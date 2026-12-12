@@ -92,8 +92,16 @@ public final class KeyboardFocusContainment {
       return false;
     }
     AccessibilityNodeInfo source = event.getSource();
-    AccessibilityWindowInfo eventWindow = source == null ? null : source.getWindow();
-    if (eventWindow != null && eventWindow.getType() == AccessibilityWindowInfo.TYPE_INPUT_METHOD) {
+    if (source == null) {
+      // No source means we cannot tell where the focus went. Restoring here is what pinned the
+      // focus to the last typed key and made every swipe announce it again.
+      return false;
+    }
+    AccessibilityWindowInfo eventWindow = source.getWindow();
+    if (eventWindow == null) {
+      return false;
+    }
+    if (eventWindow.getType() == AccessibilityWindowInfo.TYPE_INPUT_METHOD) {
       // The focus is moving inside the keyboard itself: nothing to do.
       return false;
     }

@@ -1037,8 +1037,12 @@ public class TalkBackService extends AccessibilityServiceCompat
     if (KeyboardFocusContainment.isEnabled(this)) {
       if (event.getEventType() == AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED) {
         AccessibilityNodeInfo focusedSource = event.getSource();
-        if (isInInputMethodWindow(focusedSource) && focusedSource != null && focusedSource.isClickable()) {
-          KeyboardFocusContainment.noteKeyFocus(focusedSource);
+        if (isInInputMethodWindow(focusedSource)) {
+          // Every focus move inside the keyboard replaces the recorded key, so the record follows
+          // the traversal rather than sticking to the key he last typed.
+          if (focusedSource.isClickable()) {
+            KeyboardFocusContainment.noteKeyFocus(focusedSource);
+          }
         } else if (KeyboardFocusContainment.shouldRestore(event, this)
             && KeyboardFocusContainment.restore()) {
           FocusTrace.logNote("containment", "focus put back on the key");

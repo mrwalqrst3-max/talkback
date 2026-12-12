@@ -32,6 +32,9 @@ import android.view.accessibility.AccessibilityEvent;
 import android.view.accessibility.AccessibilityNodeInfo;
 import android.view.accessibility.AccessibilityWindowInfo;
 import androidx.core.content.FileProvider;
+import com.google.android.accessibility.talkback.BuildConfig;
+import com.google.android.accessibility.talkback.R;
+import com.google.android.accessibility.utils.SharedPreferencesUtils;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
@@ -88,6 +91,40 @@ public final class FocusTrace {
 
   private FocusTrace() {}
 
+  /**
+   * Names the build and the settings this trace came from. Without it a trace file cannot be tied
+   * to a build, which has already sent us reading the wrong code twice.
+   */
+  private static String header(Context context) {
+    return "build="
+        + BuildConfig.BUILD_NUMBER
+        + " version="
+        + BuildConfig.VERSION_NAME
+        + " containment="
+        + switchState(
+            context,
+            R.string.pref_keyboard_focus_containment_key,
+            R.bool.pref_keyboard_focus_containment_default)
+        + " intercept="
+        + switchState(
+            context, R.string.pref_keyboard_swipe_intercept_key, R.bool.pref_keyboard_swipe_intercept_default)
+        + " android="
+        + Build.VERSION.SDK_INT
+        + " device="
+        + Build.MODEL;
+  }
+
+  /** Whether one of our developer switches is on. */
+  private static String switchState(Context context, int keyRes, int defaultRes) {
+    boolean on =
+        SharedPreferencesUtils.getBooleanPref(
+            SharedPreferencesUtils.getSharedPreferences(context),
+            context.getResources(),
+            keyRes,
+            defaultRes);
+    return on ? "on" : "off";
+  }
+
   /** Turns tracing on or off and points it at the app's own files directory. */
   public static void setEnabled(Context context, boolean on) {
     if (on && context != null) {
@@ -100,6 +137,7 @@ public final class FocusTrace {
       nextNodeNumber = 1;
       lastNodeNumber = 0;
       append("trace", "start", "tracing on");
+      append("header", header(context), null);
     }
     enabled = on;
   }

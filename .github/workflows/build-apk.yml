@@ -11,6 +11,10 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      # TalkBack OV: every trace file names the build that wrote it.
+      ORG_GRADLE_PROJECT_buildNumber: ${{ github.run_number }}
+
     steps:
       - name: Check out source
         uses: actions/checkout@v4

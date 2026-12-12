@@ -78,6 +78,8 @@ android {
         versionName talkbackVersionName + "-" + BUILD_TIMESTAMP
         minSdkVersion 26
         targetSdkVersion 30
+        // TalkBack OV: the CI run number, so every trace file can name the build it came from.
+        buildConfigField("String", "BUILD_NUMBER", '"' + (project.findProperty("buildNumber") ?: "local") + '"')
         testInstrumentationRunner 'android.test.InstrumentationTestRunner'
         multiDexEnabled true
     }

@@ -18,6 +18,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import com.google.android.accessibility.talkback.R;
 import org.luaj.vm2.Globals;
+import org.luaj.vm2.LuaTable;
 import org.luaj.vm2.LuaError;
 import org.luaj.vm2.LuaValue;
 import org.luaj.vm2.lib.OneArgFunction;
@@ -167,8 +168,9 @@ public final class PluginRuntime {
       return existing;
     }
     Globals globals = JsePlatform.standardGlobals();
-    globals.set("service", CoerceJavaToLua.coerce(facade));
-    globals.set("this", CoerceJavaToLua.coerce(facade));
+    LuaTable serviceTable = PluginLuaApi.build(facade);
+    globals.set("service", serviceTable);
+    globals.set("this", serviceTable);
     globals.set("print", new OneArgFunction() {
       @Override
       public LuaValue call(LuaValue arg) {

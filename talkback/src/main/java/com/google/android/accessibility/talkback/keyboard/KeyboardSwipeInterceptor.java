@@ -21,6 +21,7 @@ import android.graphics.Rect;
 import android.os.SystemClock;
 import android.view.accessibility.AccessibilityNodeInfo;
 import android.view.accessibility.AccessibilityWindowInfo;
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat;
 import com.google.android.accessibility.talkback.R;
 import com.google.android.accessibility.utils.SharedPreferencesUtils;
 import com.google.android.accessibility.talkback.utils.FocusTrace;
@@ -87,14 +88,18 @@ public final class KeyboardSwipeInterceptor {
   }
 
   /**
-   * Handles a swipe inside a keyboard from our own memory of the last key.
+   * Finds the key a swipe should go to, from the keyboard's own node tree.
+   *
+   * <p>The caller focuses the returned node through TalkBack's own focus path, so the key also
+   * becomes the node a double tap acts on.
    *
    * @param forward true for the next key, false for the previous one
-   * @return true when the swipe was handled here and the normal navigation must not run
+   * @return the key to focus, or null when this swipe is not ours to handle
    */
-  public static boolean intercept(AccessibilityService service, boolean forward) {
+  public static @Nullable AccessibilityNodeInfoCompat findNextKey(
+      AccessibilityService service, boolean forward) {
     if (service == null || !isEnabled(service)) {
-      return false;
+      return null;
     }
     boolean memoryFresh =
         lastKeyBounds != null && SystemClock.uptimeMillis() - lastKeyAt <= MEMORY_MS;
@@ -107,11 +112,11 @@ public final class KeyboardSwipeInterceptor {
     }
     if (keyboard == null) {
       forget();
-      return false;
+      return null;
     }
     AccessibilityNodeInfo root = keyboard.getRoot();
     if (root == null) {
-      return false;
+      return null;
     }
     // Take the swipe when the focus is in the keyboard now, or he has just been typing in it.
     // Otherwise a keyboard that happens to be open would swallow the swipes that move through the
@@ -120,10 +125,10 @@ public final class KeyboardSwipeInterceptor {
         root.findFocus(AccessibilityNodeInfo.FOCUS_ACCESSIBILITY);
     boolean focusInKeyboard = focusedInKeyboard != null;
     if (!focusInKeyboard && !memoryFresh) {
-      return false;
+      return null;
     }
     if (!focusInKeyboard && SystemClock.uptimeMillis() - lastKeyAt > 2000) {
-      return false;
+      return null;
     }
     List<AccessibilityNodeInfo> keys = new ArrayList<>();
     collectKeys(root, keys, 0);
@@ -132,11 +137,11 @@ public final class KeyboardSwipeInterceptor {
       collectFocusable(root, keys, 0);
     }
     if (keys.isEmpty()) {
-      return false;
+      return null;
     }
     // Reading order first, so a keyboard whose tree order is not its visual order still moves the
     // way the keys look.
-    sortIntoReadingOrder(keys);
+    sortIntoReadingOrder(keys, isRtl(service));
     int base = indexOfRemembered(keys);
     if (base < 0 && focusedInKeyboard != null) {
       base = indexOfBounds(keys, focusedInKeyboard);
@@ -152,7 +157,7 @@ public final class KeyboardSwipeInterceptor {
       if (focusInKeyboard) {
         // He has swiped past the end of the keyboard himself. Let the normal navigation take it, so
         // he can always leave the keyboard and reach the app behind it.
-        return false;
+        return null;
       }
       // Otherwise the focus was pulled out of the keyboard by the app, and he is still typing: stay
       // in the keyboard and start again from the other end.
@@ -161,12 +166,18 @@ public final class KeyboardSwipeInterceptor {
     AccessibilityNodeInfo target = keys.get(targetIndex);
     FocusTrace.setCaller("swipeIntercept", forward ? "next key" : "previous key");
     FocusTrace.logAction("swipeIntercept", forward ? "next key" : "previous key", target);
-    boolean moved =
-        target.performAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS);
-    if (moved) {
-      rememberKey(target);
+    rememberKey(target);
+    return AccessibilityNodeInfoCompat.wrap(target);
+  }
+
+  /** Whether the keyboard is laid out right to left, so a row reads from the right. */
+  private static boolean isRtl(AccessibilityService service) {
+    try {
+      return service.getResources().getConfiguration().getLayoutDirection()
+          == android.view.View.LAYOUT_DIRECTION_RTL;
+    } catch (RuntimeException e) {
+      return false;
     }
-    return moved;
   }
 
   /** Collects the keys of a keyboard in tree order, which for a keyboard is row order. */
@@ -229,7 +240,7 @@ public final class KeyboardSwipeInterceptor {
    * are bucketed by vertical centre, so a key that sits a little higher than its neighbours on the
    * same row does not jump to the row above.
    */
-  private static void sortIntoReadingOrder(List<AccessibilityNodeInfo> keys) {
+  private static void sortIntoReadingOrder(List<AccessibilityNodeInfo> keys, boolean rtl) {
     keys.sort(
         (left, right) -> {
           Rect a = new Rect();
@@ -241,7 +252,7 @@ public final class KeyboardSwipeInterceptor {
           if (rowA != rowB) {
             return Integer.compare(rowA, rowB);
           }
-          return Integer.compare(a.left, b.left);
+          return rtl ? Integer.compare(b.left, a.left) : Integer.compare(a.left, b.left);
         });
   }
 

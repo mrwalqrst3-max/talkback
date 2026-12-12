@@ -518,10 +518,15 @@ public class FocusProcessorForLogicalNavigation {
     // TalkBack OV: inside a keyboard, the next or previous key comes from our own memory of the last
     // key, not from where the app has since put the focus. This runs before the normal traversal
     // and swallows the swipe when it succeeds.
-    if (navigationAction.searchDirection != TraversalStrategy.SEARCH_FOCUS_UNKNOWN
-        && KeyboardSwipeInterceptor.intercept(
-            service, navigationAction.searchDirection == TraversalStrategy.SEARCH_FOCUS_FORWARD)) {
-      return true;
+    if (navigationAction.searchDirection != TraversalStrategy.SEARCH_FOCUS_UNKNOWN) {
+      AccessibilityNodeInfoCompat nextKey =
+          KeyboardSwipeInterceptor.findNextKey(
+              service, navigationAction.searchDirection == TraversalStrategy.SEARCH_FOCUS_FORWARD);
+      if (nextKey != null) {
+        // Focus it through TalkBack's own path, so the key also becomes the node a double tap acts
+        // on, not just the node that is spoken.
+        return setAccessibilityFocusInternal(nextKey, navigationAction, eventId);
+      }
     }
     // TalkBack OV: inside a keyboard the focus moves key to key, the way it moves between any other
     // items on screen, so a swipe keeps the focus in the keyboard instead of jumping into the app.

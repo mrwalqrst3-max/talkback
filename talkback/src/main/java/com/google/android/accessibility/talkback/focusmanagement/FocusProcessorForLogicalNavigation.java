@@ -512,7 +512,15 @@ public class FocusProcessorForLogicalNavigation {
       @Nullable EventId eventId) {
     if (navigationAction.targetType == NavigationTarget.TARGET_WINDOW) {
       return navigateToWindowTarget(pivot, navigationAction, eventId);
-    } else if (NavigationTarget.supportsTableNavigation(navigationAction.targetType)) {
+    }
+    // TalkBack OV: inside a keyboard the focus moves key to key, the way it moves between any other
+    // items on screen, so a swipe keeps the focus in the keyboard instead of jumping into the app.
+    if (isInKeyboardWindow(pivot)
+        && navigationAction.searchDirection != TraversalStrategy.SEARCH_FOCUS_UNKNOWN
+        && navigateWithinKeyboard(pivot, navigationAction, eventId)) {
+      return true;
+    }
+    if (NavigationTarget.supportsTableNavigation(navigationAction.targetType)) {
       return navigateToTableTarget(pivot, navigationAction, eventId);
     } else if (NavigationTarget.isWebOnlyTarget(navigationAction.targetType)) {
       return navigateToHtmlTarget(pivot, navigationAction, eventId);
@@ -522,6 +530,40 @@ public class FocusProcessorForLogicalNavigation {
       return navigateToDefaultOrMacroGranularityTarget(
           pivot, ignoreDescendantsOfPivot, navigationAction, eventId);
     }
+  }
+
+  /** TalkBack OV: whether the node belongs to a keyboard (an input method window). */
+  private static boolean isInKeyboardWindow(@Nullable AccessibilityNodeInfoCompat node) {
+    if (node == null) {
+      return false;
+    }
+    AccessibilityWindowInfo window = AccessibilityNodeInfoUtils.getWindow(node.unwrap());
+    return AccessibilityWindowInfoUtils.getType(window)
+        == AccessibilityWindowInfo.TYPE_INPUT_METHOD;
+  }
+
+  /**
+   * TalkBack OV: moves the accessibility focus to the next or previous key of the keyboard that
+   * holds the pivot node, in the keyboard's own order.
+   */
+  private boolean navigateWithinKeyboard(
+      @NonNull AccessibilityNodeInfoCompat pivot,
+      @NonNull NavigationAction navigationAction,
+      @Nullable EventId eventId) {
+    AccessibilityNodeInfoCompat root = AccessibilityNodeInfoUtils.getRoot(pivot);
+    if (root == null) {
+      return false;
+    }
+    @TraversalStrategy.SearchDirection int direction = navigationAction.searchDirection;
+    TraversalStrategy strategy =
+        TraversalStrategyUtils.getTraversalStrategy(root, focusFinder, direction);
+    AccessibilityNodeInfoCompat target =
+        TraversalStrategyUtils.searchFocus(
+            strategy, pivot, direction, AccessibilityNodeInfoUtils.FILTER_CLICKABLE);
+    if (target == null) {
+      return false;
+    }
+    return setAccessibilityFocusInternal(target, navigationAction, eventId);
   }
 
   /**

@@ -479,6 +479,10 @@ public class FocusProcessorForTapAndTouchExploration {
     if (!isEnableLiftToType() || !isImeKey(node)) {
       return;
     }
+    // Keep the focus on the key itself, so a following swipe continues from it inside the keyboard.
+    if (!node.isAccessibilityFocused()) {
+      node.performAction(AccessibilityNodeInfoCompat.ACTION_ACCESSIBILITY_FOCUS);
+    }
     interpretationReceiver.input(
         EVENT_ID_UNTRACKED, /* event= */ null, Interpretation.Touch.create(LIFT, node));
     keyClickedOnTouchDown = true;

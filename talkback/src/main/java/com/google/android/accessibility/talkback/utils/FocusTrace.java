@@ -23,7 +23,6 @@ import android.view.accessibility.AccessibilityEvent;
 import android.view.accessibility.AccessibilityNodeInfo;
 import android.view.accessibility.AccessibilityWindowInfo;
 import androidx.core.content.FileProvider;
-import com.google.android.accessibility.talkback.BuildConfig;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -75,7 +74,7 @@ public final class FocusTrace {
       nodeNumbers.clear();
       nextNodeNumber = 1;
       lastNodeNumber = 0;
-      append("trace", "start", "version=" + BuildConfig.VERSION_NAME);
+      append("trace", "start", "tracing on");
     }
     enabled = on;
   }
@@ -111,7 +110,8 @@ public final class FocusTrace {
         && type != AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUS_CLEARED) {
       return;
     }
-    AccessibilityWindowInfo window = event.getWindow();
+    AccessibilityNodeInfo source = event.getSource();
+    AccessibilityWindowInfo window = source == null ? null : source.getWindow();
     String windowType = windowType(window == null ? -1 : window.getType());
     String pkg = event.getPackageName() == null ? "?" : event.getPackageName().toString();
     StringBuilder line = new StringBuilder();
@@ -119,7 +119,6 @@ public final class FocusTrace {
         ? "focused" : "cleared");
     line.append(" window=").append(windowType);
     line.append(" pkg=").append(pkg);
-    AccessibilityNodeInfo source = event.getSource();
     if (source != null) {
       CharSequence className = source.getClassName();
       line.append(" class=").append(className == null ? "?" : className.toString());

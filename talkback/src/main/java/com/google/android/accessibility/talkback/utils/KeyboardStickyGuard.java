@@ -60,7 +60,8 @@ public final class KeyboardStickyGuard {
     if (SystemClock.uptimeMillis() - keyClickedAt > STICKY_MS) {
       return false;
     }
-    AccessibilityWindowInfo window = event.getWindow();
+    AccessibilityNodeInfo source = event.getSource();
+    AccessibilityWindowInfo window = source == null ? null : source.getWindow();
     return window == null || window.getType() != AccessibilityWindowInfo.TYPE_INPUT_METHOD;
   }
 

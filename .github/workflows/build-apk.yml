@@ -5,6 +5,9 @@ on:
     branches: [ master ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -41,3 +44,12 @@ jobs:
           name: talkback-apk
           path: '**/*.apk'
           if-no-files-found: warn
+
+      - name: Publish APKs as release assets
+        if: success()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mapfile -t APKS < <(find . -name "*.apk")
+          printf 'Found %s APK file(s)\n' "${#APKS[@]}"
+          gh release create "build-$GITHUB_RUN_NUMBER" --title "TalkBack APK build $GITHUB_RUN_NUMBER" --notes "Automated debug build of TalkBack from this fork." "${APKS[@]}"

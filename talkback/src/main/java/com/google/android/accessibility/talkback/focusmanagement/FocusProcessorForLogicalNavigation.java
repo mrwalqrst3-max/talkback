@@ -559,10 +559,27 @@ public class FocusProcessorForLogicalNavigation {
     @TraversalStrategy.SearchDirection int direction = navigationAction.searchDirection;
     TraversalStrategy strategy =
         TraversalStrategyUtils.getTraversalStrategy(root, focusFinder, direction);
+    // TalkBack OV: a keyboard can hand us its container instead of a key, and then a search for a
+    // clickable node from the container finds nothing and the swipe would leave the keyboard. When
+    // the pivot is not a key itself, go to the first key inside the keyboard first.
+    if (!pivot.isClickable()) {
+      AccessibilityNodeInfoCompat firstKey =
+          TraversalStrategyUtils.searchFocus(
+              strategy, root, direction, AccessibilityNodeInfoUtils.FILTER_CLICKABLE);
+      if (firstKey != null && !firstKey.equals(root)) {
+        return setAccessibilityFocusInternal(firstKey, navigationAction, eventId);
+      }
+    }
     AccessibilityNodeInfoCompat target =
         TraversalStrategyUtils.searchFocus(
             strategy, pivot, direction, AccessibilityNodeInfoUtils.FILTER_CLICKABLE);
     if (target == null) {
+      // TalkBack OV: at the end of the keyboard, wrap around inside it instead of leaving it.
+      target =
+          TraversalStrategyUtils.searchFocus(
+              strategy, root, direction, AccessibilityNodeInfoUtils.FILTER_CLICKABLE);
+    }
+    if (target == null || target.equals(pivot)) {
       return false;
     }
     return setAccessibilityFocusInternal(target, navigationAction, eventId);

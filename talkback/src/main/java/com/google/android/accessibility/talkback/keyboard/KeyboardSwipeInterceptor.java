@@ -178,7 +178,7 @@ public final class KeyboardSwipeInterceptor {
     if (node == null || depth > 8 || out.size() >= MAX_KEYS) {
       return;
     }
-    if (node.isVisibleToUser() && node.isAccessibilityFocusable() && node.getChildCount() == 0) {
+    if (node.isVisibleToUser() && node.isFocusable() && node.getChildCount() == 0) {
       out.add(node);
       return;
     }

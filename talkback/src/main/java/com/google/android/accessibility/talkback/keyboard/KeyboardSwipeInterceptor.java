@@ -96,10 +96,15 @@ public final class KeyboardSwipeInterceptor {
    *
    * @return true when the key was clicked, so the caller can leave the normal click alone
    */
-  public static boolean clickRememberedKey() {
-    AccessibilityNodeInfo key = lastKeyNode;
-    if (key == null || SystemClock.uptimeMillis() - lastKeyAt > MEMORY_MS) {
-      return false;
+  public static boolean clickFocusedKey(AccessibilityService service) {
+    // The key that has the focus right now wins: he may have moved it since our last swipe. Only
+    // when the keyboard has no focused node do we fall back to the key we remember.
+    AccessibilityNodeInfo key = focusedKeyInKeyboard(service);
+    if (key == null) {
+      key = lastKeyNode;
+      if (key == null || SystemClock.uptimeMillis() - lastKeyAt > MEMORY_MS) {
+        return false;
+      }
     }
     if (!key.refresh()) {
       return false;
@@ -111,6 +116,27 @@ public final class KeyboardSwipeInterceptor {
     FocusTrace.setCaller("keyTap", "click the focused key");
     FocusTrace.logAction("keyTap", "click the focused key", key);
     return key.performAction(AccessibilityNodeInfo.ACTION_CLICK);
+  }
+
+  /** The node that has accessibility focus inside the keyboard window, or null. */
+  private static @Nullable AccessibilityNodeInfo focusedKeyInKeyboard(AccessibilityService service) {
+    if (service == null) {
+      return null;
+    }
+    for (AccessibilityWindowInfo window : service.getWindows()) {
+      if (window == null || window.getType() != AccessibilityWindowInfo.TYPE_INPUT_METHOD) {
+        continue;
+      }
+      AccessibilityNodeInfo root = window.getRoot();
+      if (root == null) {
+        continue;
+      }
+      AccessibilityNodeInfo focused = root.findFocus(AccessibilityNodeInfo.FOCUS_ACCESSIBILITY);
+      if (focused != null && focused.isClickable()) {
+        return focused;
+      }
+    }
+    return null;
   }
 
   /**

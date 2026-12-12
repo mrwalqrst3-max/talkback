@@ -89,6 +89,9 @@ public class FocusProcessorForTapAndTouchExploration {
   private long longPressDuration = LIFT_TO_TYPE_LONG_PRESS_DELAY_MS;
   private final PostDelayHandler postDelayHandler;
 
+  /** TalkBack OV: the service, when this processor was built with one, for keyboard lookups. */
+  private final @Nullable android.accessibilityservice.AccessibilityService service;
+
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // Settings
 
@@ -162,6 +165,10 @@ public class FocusProcessorForTapAndTouchExploration {
   // Contstructor methods
 
   public FocusProcessorForTapAndTouchExploration(Context context, TalkBackAnalytics analytics) {
+    // TalkBack OV: kept so the tap path can look inside a keyboard window.
+    this.service = context instanceof android.accessibilityservice.AccessibilityService
+        ? (android.accessibilityservice.AccessibilityService) context
+        : null;
     this.analytics = analytics;
     this.splitTapEverywhere =
         FeatureSupport.supportSplitTapEverywhere() && FeatureFlagReader.splitTapEverywhere(context);
@@ -396,7 +403,7 @@ public class FocusProcessorForTapAndTouchExploration {
         && (currentTime - touchInteractionStartTime < TAP_TIMEOUT_MS)) {
       // TalkBack OV: after a swipe focused a key, the double tap must activate that key, not the
       // node under the finger or the app behind the keyboard.
-      if (KeyboardSwipeInterceptor.clickRememberedKey()) {
+      if (KeyboardSwipeInterceptor.clickFocusedKey(service)) {
         result = true;
       } else {
         // Perform click for single-tap mode.

@@ -71,11 +71,11 @@ public final class KeyboardKeyOrder {
     }
     if (from < 0) {
       // Nothing to start from: the first swipe lands at the end the direction comes from.
-      return forward ? size - 1 : 0;
+      return forward ? 0 : size - 1;
     }
-    // The list is laid out left to right, and the swipe direction is inverted against it: that is
-    // the fix for the direction the user reported, with the order itself left as it was.
-    int target = forward ? from - 1 : from + 1;
+    // The list is laid out left to right, so a forward step is a step to the right. Which way a
+    // gesture means is decided before this, from the screen's layout direction.
+    int target = forward ? from + 1 : from - 1;
     if (target < 0 || target >= size) {
       return -1;
     }

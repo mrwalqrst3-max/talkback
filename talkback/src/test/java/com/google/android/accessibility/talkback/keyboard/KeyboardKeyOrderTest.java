@@ -52,29 +52,28 @@ public class KeyboardKeyOrderTest {
   }
 
   @Test
-  public void step_forwardWalksTheOrderBackwards() {
-    // The list is left to right, and the swipe direction is inverted against it on purpose: that is
-    // the fix for the direction the user reported, with the order itself unchanged.
-    assertEquals(4, KeyboardKeyOrder.step(6, 5, /* forward= */ true));
-    assertEquals(3, KeyboardKeyOrder.step(6, 4, true));
-    assertEquals(0, KeyboardKeyOrder.step(6, 1, true));
+  public void step_forwardWalksTheOrderForwards() {
+    // The list is laid out left to right, so a forward step goes to the right. Which way a gesture
+    // means is decided before this, from the screen's layout direction.
+    assertEquals(5, KeyboardKeyOrder.step(6, 4, /* forward= */ true));
+    assertEquals(1, KeyboardKeyOrder.step(6, 0, true));
   }
 
   @Test
-  public void step_backwardWalksTheOrderForwards() {
-    assertEquals(1, KeyboardKeyOrder.step(6, 0, /* forward= */ false));
-    assertEquals(5, KeyboardKeyOrder.step(6, 4, false));
+  public void step_backwardWalksTheOrderBackwards() {
+    assertEquals(0, KeyboardKeyOrder.step(6, 1, /* forward= */ false));
+    assertEquals(4, KeyboardKeyOrder.step(6, 5, false));
   }
 
   @Test
   public void step_pastTheEndIsReportedSoTheCallerCanLeaveTheKeyboard() {
-    assertEquals(-1, KeyboardKeyOrder.step(6, 0, /* forward= */ true));
-    assertEquals(-1, KeyboardKeyOrder.step(6, 5, /* forward= */ false));
+    assertEquals(-1, KeyboardKeyOrder.step(6, 5, /* forward= */ true));
+    assertEquals(-1, KeyboardKeyOrder.step(6, 0, /* forward= */ false));
   }
 
   @Test
   public void step_withNothingFocusedStartsAtTheEndTheDirectionComesFrom() {
-    assertEquals(5, KeyboardKeyOrder.step(6, -1, /* forward= */ true));
-    assertEquals(0, KeyboardKeyOrder.step(6, -1, /* forward= */ false));
+    assertEquals(0, KeyboardKeyOrder.step(6, -1, /* forward= */ true));
+    assertEquals(5, KeyboardKeyOrder.step(6, -1, /* forward= */ false));
   }
 }

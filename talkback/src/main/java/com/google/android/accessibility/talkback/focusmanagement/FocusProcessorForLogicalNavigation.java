@@ -519,9 +519,14 @@ public class FocusProcessorForLogicalNavigation {
     // key, not from where the app has since put the focus. This runs before the normal traversal
     // and swallows the swipe when it succeeds.
     if (navigationAction.searchDirection != TraversalStrategy.SEARCH_FOCUS_UNKNOWN) {
+      // Which way a spatial swipe means depends on the screen's layout direction, the same
+      // conversion the rest of the traversal uses.
+      int logicalDirection =
+          TraversalStrategyUtils.getLogicalDirection(
+              navigationAction.searchDirection, WindowUtils.isScreenLayoutRTL(service));
       AccessibilityNodeInfoCompat nextKey =
           KeyboardSwipeInterceptor.findNextKey(
-              service, navigationAction.searchDirection == TraversalStrategy.SEARCH_FOCUS_FORWARD);
+              service, logicalDirection == TraversalStrategy.SEARCH_FOCUS_FORWARD);
       if (nextKey != null) {
         // Focus it through TalkBack's own path, so the key also becomes the node a double tap acts
         // on, not just the node that is spoken.

@@ -97,9 +97,13 @@ public final class KeyboardSwipeInterceptor {
    * @return true when the key was clicked, so the caller can leave the normal click alone
    */
   public static boolean clickFocusedKey(AccessibilityService service) {
-    // The key that has the focus right now wins: he may have moved it since our last swipe. Only
-    // when the keyboard has no focused node do we fall back to the key we remember.
+    // The key that has the focus right now wins: he may have moved it since our last swipe. The
+    // window's own findFocus is tried first, then the key containment recorded, then the key the
+    // last swipe landed on, because findFocus does not reach the focused key on every keyboard.
     AccessibilityNodeInfo key = focusedKey(service);
+    if (key == null) {
+      key = KeyboardFocusContainment.freshKey(TYPING_WINDOW_MS);
+    }
     if (key == null) {
       key = lastKeyNode;
       if (key == null || SystemClock.uptimeMillis() - lastKeyAt > MEMORY_MS) {
@@ -107,7 +111,13 @@ public final class KeyboardSwipeInterceptor {
       }
     }
     if (!key.refresh()) {
-      return false;
+      // The node died in the keyboard's redraw. Ask the keyboard for the key at the same place
+      // instead of clicking a dead node, which is what ends in the failure earcon.
+      key = keyAtBounds(service, key);
+      if (key == null) {
+        FocusTrace.logNote("keyTap", "the recorded key died and nothing is at its place");
+        return false;
+      }
     }
     AccessibilityWindowInfo window = key.getWindow();
     if (window == null || window.getType() != AccessibilityWindowInfo.TYPE_INPUT_METHOD) {
@@ -116,6 +126,47 @@ public final class KeyboardSwipeInterceptor {
     FocusTrace.setCaller("keyTap", "click the focused key");
     FocusTrace.logAction("keyTap", "click the focused key", key);
     return key.performAction(AccessibilityNodeInfo.ACTION_CLICK);
+  }
+
+  /**
+   * The key the keyboard currently shows at the same place as a node that no longer exists.
+   *
+   * <p>The keyboard redraws its keys on every press, so a node we recorded a moment ago can be
+   * dead by the time he double taps. The key at the same bounds is the one he means.
+   */
+  private static @Nullable AccessibilityNodeInfo keyAtBounds(
+      AccessibilityService service, AccessibilityNodeInfo dead) {
+    if (service == null) {
+      return null;
+    }
+    Rect wanted = new Rect();
+    dead.getBoundsInScreen(wanted);
+    if (wanted.isEmpty()) {
+      return null;
+    }
+    for (AccessibilityWindowInfo window : service.getWindows()) {
+      if (window == null || window.getType() != AccessibilityWindowInfo.TYPE_INPUT_METHOD) {
+        continue;
+      }
+      AccessibilityNodeInfo root = window.getRoot();
+      if (root == null) {
+        return null;
+      }
+      List<AccessibilityNodeInfo> keys = new ArrayList<>();
+      collectKeys(root, keys, 0);
+      if (keys.isEmpty()) {
+        collectFocusable(root, keys, 0);
+      }
+      for (AccessibilityNodeInfo candidate : keys) {
+        Rect bounds = new Rect();
+        candidate.getBoundsInScreen(bounds);
+        if (bounds.equals(wanted)) {
+          return candidate;
+        }
+      }
+      return null;
+    }
+    return null;
   }
 
   /** The node that has accessibility focus inside the keyboard window, or null. */
@@ -284,6 +335,16 @@ public final class KeyboardSwipeInterceptor {
       }
       AccessibilityNodeInfo target = ordered.get(targetIndex);
       rememberKey(target);
+      // Which key of how many, and its view id: enough to compare our order with what he hears
+      // without ever logging a key label.
+      FocusTrace.logNote(
+          "keyboardNav",
+          "key "
+              + (targetIndex + 1)
+              + " of "
+              + ordered.size()
+              + " id="
+              + (viewIdOf(target) == null ? "?" : viewIdOf(target)));
       return AccessibilityNodeInfoCompat.wrap(target);
     }
     return null;
@@ -450,6 +511,17 @@ public final class KeyboardSwipeInterceptor {
       return;
     }
     if (isKey(node)) {
+      // Two clickable nodes with the same bounds are one key on screen, sometimes a wrapper and its
+      // label. Keeping both made a key announce twice in the list.
+      Rect bounds = new Rect();
+      node.getBoundsInScreen(bounds);
+      for (AccessibilityNodeInfo existing : out) {
+        Rect other = new Rect();
+        existing.getBoundsInScreen(other);
+        if (other.equals(bounds)) {
+          return;
+        }
+      }
       out.add(node);
       return;
     }

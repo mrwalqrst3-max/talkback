@@ -403,8 +403,16 @@ public class FocusProcessorForTapAndTouchExploration {
         && (currentTime - touchInteractionStartTime < TAP_TIMEOUT_MS)) {
       // TalkBack OV: after a swipe focused a key, the double tap must activate that key, not the
       // node under the finger or the app behind the keyboard.
+      // TalkBack OV: on a keyboard the double tap acts on the key the focus is on, re-resolved at
+      // click time, whichever containment switch is set. It used to be skipped when containment was
+      // on, and the normal path then clicked whatever node the touch had picked, which after a key
+      // press is often a container that cannot be clicked, so the tap ended in the failure earcon.
+      boolean tapOnKeyboard = isImeKey(lastFocusableNodeBeingTouched);
+      boolean tapOnNothing =
+          lastFocusableNodeBeingTouched == null
+              && KeyboardSwipeInterceptor.keyboardTyping(service);
       if (service != null
-          && !com.google.android.accessibility.talkback.keyboard.KeyboardFocusContainment.isEnabled(service)
+          && (tapOnKeyboard || tapOnNothing)
           && KeyboardSwipeInterceptor.clickFocusedKey(service)) {
         result = true;
       } else {

@@ -411,9 +411,29 @@ public class FocusProcessorForTapAndTouchExploration {
       boolean tapOnNothing =
           lastFocusableNodeBeingTouched == null
               && KeyboardSwipeInterceptor.keyboardTyping(service);
-      if (service != null
-          && (tapOnKeyboard || tapOnNothing)
-          && KeyboardSwipeInterceptor.clickFocusedKey(service)) {
+      boolean tookTap = false;
+      if (service != null && (tapOnKeyboard || tapOnNothing)) {
+        tookTap = KeyboardSwipeInterceptor.clickFocusedKey(service);
+      }
+      FocusTrace.logNote(
+          "keyTap",
+          "tap: touch="
+              + (lastFocusableNodeBeingTouched == null
+                  ? "null"
+                  : KeyboardSwipeInterceptor.describe(lastFocusableNodeBeingTouched.unwrap()))
+              + " tapOnKeyboard="
+              + tapOnKeyboard
+              + " tapOnNothing="
+              + tapOnNothing
+              + " took="
+              + tookTap
+              + " liftToType="
+              + isEnableLiftToType()
+              + " mayBeSingleTap="
+              + mayBeSingleTap
+              + " sinceTouchStart="
+              + (currentTime - touchInteractionStartTime));
+      if (tookTap) {
         result = true;
       } else {
         // Perform click for single-tap mode.

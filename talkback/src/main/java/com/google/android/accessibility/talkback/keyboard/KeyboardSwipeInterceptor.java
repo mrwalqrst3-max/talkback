@@ -100,32 +100,78 @@ public final class KeyboardSwipeInterceptor {
     // The key that has the focus right now wins: he may have moved it since our last swipe. The
     // window's own findFocus is tried first, then the key containment recorded, then the key the
     // last swipe landed on, because findFocus does not reach the focused key on every keyboard.
+    String source = "windowFocus";
     AccessibilityNodeInfo key = focusedKey(service);
     if (key == null) {
+      source = "containmentKey";
       key = KeyboardFocusContainment.freshKey(TYPING_WINDOW_MS);
     }
     if (key == null) {
+      source = "lastSwipe";
       key = lastKeyNode;
       if (key == null || SystemClock.uptimeMillis() - lastKeyAt > MEMORY_MS) {
+        FocusTrace.logNote(
+            "keyTap",
+            "no key: windowFocus=null containmentKey=null lastSwipe="
+                + (lastKeyNode == null ? "null" : "stale"));
         return false;
       }
     }
     if (!key.refresh()) {
       // The node died in the keyboard's redraw. Ask the keyboard for the key at the same place
       // instead of clicking a dead node, which is what ends in the failure earcon.
-      key = keyAtBounds(service, key);
-      if (key == null) {
-        FocusTrace.logNote("keyTap", "the recorded key died and nothing is at its place");
+      String dead = describe(key);
+      AccessibilityNodeInfo replacement = keyAtBounds(service, key);
+      if (replacement == null) {
+        FocusTrace.logNote("keyTap", "dead key, nothing at its place source=" + source + " " + dead);
         return false;
       }
+      key = replacement;
+      source = "sameBounds";
     }
     AccessibilityWindowInfo window = key.getWindow();
     if (window == null || window.getType() != AccessibilityWindowInfo.TYPE_INPUT_METHOD) {
+      FocusTrace.logNote("keyTap", "not in a keyboard source=" + source + " " + describe(key));
       return false;
     }
     FocusTrace.setCaller("keyTap", "click the focused key");
     FocusTrace.logAction("keyTap", "click the focused key", key);
-    return key.performAction(AccessibilityNodeInfo.ACTION_CLICK);
+    boolean clicked = key.performAction(AccessibilityNodeInfo.ACTION_CLICK);
+    FocusTrace.logNote("keyTap", "source=" + source + " " + describe(key) + " clicked=" + clicked);
+    return clicked;
+  }
+
+  /**
+   * A node in structural terms only: window, class, view id, bounds, clickable and visible.
+   *
+   * <p>Never its text or content description, which on a keyboard are the key labels.
+   */
+  public static String describe(@Nullable AccessibilityNodeInfo node) {
+    if (node == null) {
+      return "node=null";
+    }
+    StringBuilder line = new StringBuilder();
+    AccessibilityWindowInfo window = node.getWindow();
+    line.append("window=");
+    line.append(window == null ? "?" : (window.getType() == AccessibilityWindowInfo.TYPE_INPUT_METHOD ? "IME" : String.valueOf(window.getType())));
+    line.append(" wid=").append(window == null ? -1 : window.getId());
+    CharSequence className = node.getClassName();
+    line.append(" class=").append(className == null ? "?" : className.toString());
+    CharSequence viewId = node.getViewIdResourceName();
+    line.append(" id=").append(viewId == null ? "-" : viewId.toString());
+    Rect bounds = new Rect();
+    node.getBoundsInScreen(bounds);
+    line.append(" bounds=")
+        .append(bounds.left)
+        .append(',')
+        .append(bounds.top)
+        .append(',')
+        .append(bounds.right)
+        .append(',')
+        .append(bounds.bottom);
+    line.append(" clickable=").append(node.isClickable());
+    line.append(" visible=").append(node.isVisibleToUser());
+    return line.toString();
   }
 
   /**

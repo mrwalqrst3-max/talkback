@@ -534,8 +534,8 @@ public class DeveloperPrefFragment extends TalkbackBaseFragment {
             if (on) {
               FocusTrace.setEnabled(context, true);
               Preference trace = findPreference(getString(R.string.pref_focus_trace_key));
-              if (trace != null) {
-                trace.setChecked(true);
+              if (trace instanceof androidx.preference.TwoStatePreference) {
+                ((androidx.preference.TwoStatePreference) trace).setChecked(true);
               }
             }
             return true;

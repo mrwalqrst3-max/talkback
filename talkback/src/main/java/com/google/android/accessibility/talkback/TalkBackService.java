@@ -1301,11 +1301,18 @@ public class TalkBackService extends AccessibilityServiceCompat
 
   @Override
   protected boolean onGesture(int gestureId) {
+    if (com.google.android.accessibility.talkback.utils.TraceOnlyMode.isOn(this)) {
+      // Passive trace: the gesture belongs to the reader he is actually using.
+      return false;
+    }
     return handleOnGestureById(Display.DEFAULT_DISPLAY, gestureId);
   }
 
   @Override
   public boolean onGesture(AccessibilityGestureEvent accessibilityGestureEvent) {
+    if (com.google.android.accessibility.talkback.utils.TraceOnlyMode.isOn(this)) {
+      return false;
+    }
     if (handleOnGestureById(
         accessibilityGestureEvent.getDisplayId(), accessibilityGestureEvent.getGestureId())) {
       pipeline
@@ -2631,8 +2638,14 @@ public class TalkBackService extends AccessibilityServiceCompat
       }
 
       if (com.google.android.accessibility.talkback.utils.TraceOnlyMode.isOn(this)) {
-        // Passive trace takes no gestures: touch exploration belongs to the other screen reader.
-        info.flags &= ~AccessibilityServiceInfo.FLAG_REQUEST_TOUCH_EXPLORATION_MODE;
+        // Passive trace takes no gestures at all: touch exploration, multi-finger gestures, motion
+        // events and double-tap handling all belong to the reader he is actually using.
+        info.flags &=
+            ~(AccessibilityServiceInfo.FLAG_REQUEST_TOUCH_EXPLORATION_MODE
+                | AccessibilityServiceInfo.FLAG_REQUEST_MULTI_FINGER_GESTURES
+                | AccessibilityServiceInfo.FLAG_REQUEST_2_FINGER_PASSTHROUGH
+                | AccessibilityServiceInfo.FLAG_SEND_MOTION_EVENTS
+                | FLAG_SERVICE_HANDLES_DOUBLE_TAP);
       }
 
       // Required for the "read current URL" keyboard shortcut. It uses getViewIdResourceName() in
@@ -3448,8 +3461,11 @@ public class TalkBackService extends AccessibilityServiceCompat
    *     no change to touch exploration state occurred.
    */
   private @Nullable Boolean requestTouchExploration(boolean requestedState) {
-    requestServiceFlag(
-        AccessibilityServiceInfo.FLAG_REQUEST_TOUCH_EXPLORATION_MODE, requestedState);
+    // TalkBack OV: passive trace mode holds no touch channel at all. With a second screen reader
+    // enabled, two services asking for touch exploration is how one of them starves and taps stop
+    // acting for either.
+    boolean state = requestedState && !com.google.android.accessibility.talkback.utils.TraceOnlyMode.isOn(this);
+    requestServiceFlag(AccessibilityServiceInfo.FLAG_REQUEST_TOUCH_EXPLORATION_MODE, state);
     return isTouchExplorationEnabled();
   }
 

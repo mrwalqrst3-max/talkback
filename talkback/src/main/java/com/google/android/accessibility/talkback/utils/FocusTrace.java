@@ -88,6 +88,11 @@ public final class FocusTrace {
   private static final int TREE_MAX_DEPTH = 6;
   private static final long TREE_MIN_INTERVAL_MS = 1500;
   private static String action = "none";
+  /** The name of this recording, carrying the build and the session start. */
+  private static String sessionName;
+  /** What the last save produced, so share hands over that exact file. */
+  private static @Nullable Uri lastExportedUri;
+  private static @Nullable File lastExportedFile;
 
   private FocusTrace() {}
 
@@ -145,7 +150,18 @@ public final class FocusTrace {
       if (dir == null) {
         dir = context.getFilesDir();
       }
-      traceFile = new File(dir, FILE_NAME);
+      // Every session gets its own file, named with the build and the time it started. A fixed name
+      // meant the old recording stayed in Downloads and the share handed that one over, which cost
+      // us two rounds of arguing about which build a file came from.
+      sessionName =
+          "focus-trace-build"
+              + BuildConfig.BUILD_NUMBER
+              + "-"
+              + new SimpleDateFormat("yyyyMMdd-HHmm", Locale.US).format(new Date())
+              + ".txt";
+      traceFile = new File(dir, sessionName);
+      lastExportedUri = null;
+      lastExportedFile = null;
       nodeNumbers.clear();
       nextNodeNumber = 1;
       lastNodeNumber = 0;
@@ -176,14 +192,45 @@ public final class FocusTrace {
       return null;
     }
     File external = context.getExternalFilesDir(null);
-    if (external != null) {
-      File candidate = new File(external, FILE_NAME);
-      if (candidate.exists()) {
-        return candidate;
+    File newest = newestTraceFile(external);
+    if (newest != null) {
+      return newest;
+    }
+    File internal = context.getFilesDir();
+    return newestTraceFile(internal);
+  }
+
+  /** The most recent trace file in a directory, whatever it is called. */
+  private static @Nullable File newestTraceFile(@Nullable File dir) {
+    if (dir == null || !dir.isDirectory()) {
+      return null;
+    }
+    File[] files = dir.listFiles((d, name) -> name.startsWith("focus-trace") && name.endsWith(".txt"));
+    if (files == null || files.length == 0) {
+      return null;
+    }
+    File newest = null;
+    for (File file : files) {
+      if (newest == null || file.lastModified() > newest.lastModified()) {
+        newest = file;
       }
     }
-    File internal = new File(context.getFilesDir(), FILE_NAME);
-    return internal.exists() ? internal : null;
+    return newest;
+  }
+
+  /** The name this recording is saved under, with the build and the session start in it. */
+  private static String exportName(@Nullable File source) {
+    if (sessionName != null) {
+      return sessionName;
+    }
+    if (source != null && source.getName().startsWith("focus-trace")) {
+      return source.getName();
+    }
+    return "focus-trace-build"
+        + BuildConfig.BUILD_NUMBER
+        + "-"
+        + new SimpleDateFormat("yyyyMMdd-HHmm", Locale.US).format(new Date())
+        + ".txt";
   }
 
   /** Records which of our own code is about to act, and what it means to do. */
@@ -269,25 +316,13 @@ public final class FocusTrace {
     if (context == null || source == null || source.length() == 0) {
       return null;
     }
+    String name = exportName(source);
     try {
       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
         ContentResolver resolver = context.getContentResolver();
         Uri collection = MediaStore.Downloads.EXTERNAL_CONTENT_URI;
-        // Replace an older copy, so the name stays focus-trace.txt instead of a numbered sibling.
-        try (android.database.Cursor existing =
-            resolver.query(
-                collection,
-                new String[] {MediaStore.MediaColumns._ID},
-                MediaStore.MediaColumns.DISPLAY_NAME + "=?",
-                new String[] {FILE_NAME},
-                null)) {
-          while (existing != null && existing.moveToNext()) {
-            resolver.delete(
-                ContentUris.withAppendedId(collection, existing.getLong(0)), null, null);
-          }
-        }
         ContentValues values = new ContentValues();
-        values.put(MediaStore.MediaColumns.DISPLAY_NAME, FILE_NAME);
+        values.put(MediaStore.MediaColumns.DISPLAY_NAME, name);
         values.put(MediaStore.MediaColumns.MIME_TYPE, "text/plain");
         values.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
         Uri target = resolver.insert(collection, values);
@@ -301,7 +336,9 @@ public final class FocusTrace {
           }
           copy(in, out);
         }
-        return "Downloads/" + FILE_NAME;
+        lastExportedUri = target;
+        lastExportedFile = null;
+        return "Downloads/" + name;
       }
       // Android 8 and 9: the public Downloads folder directly.
       File downloads = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
@@ -311,11 +348,13 @@ public final class FocusTrace {
       if (!downloads.exists() && !downloads.mkdirs()) {
         return null;
       }
-      File target = new File(downloads, FILE_NAME);
+      File target = new File(downloads, name);
       try (InputStream in = new FileInputStream(source);
           OutputStream out = new FileOutputStream(target, false)) {
         copy(in, out);
       }
+      lastExportedFile = target;
+      lastExportedUri = null;
       return target.getAbsolutePath();
     } catch (IOException | RuntimeException e) {
       // Export is a convenience; a failure must never break the screen reader.
@@ -333,13 +372,36 @@ public final class FocusTrace {
 
   /** Builds the share intent for the trace file, or null when there is nothing to share. */
   public static Intent shareIntent(Context context) {
-    File source = resolveFile(context);
-    if (context == null || source == null) {
+    if (context == null) {
       return null;
     }
-    Uri uri =
-        FileProvider.getUriForFile(
-            context, context.getPackageName() + ".providers.FileProvider", source);
+    // The file this session saved, not the newest one by name: a fixed name is what made the share
+    // hand over an old recording twice.
+    Uri uri = lastExportedUri;
+    if (uri == null && lastExportedFile != null && lastExportedFile.exists()) {
+      uri =
+          FileProvider.getUriForFile(
+              context, context.getPackageName() + ".providers.FileProvider", lastExportedFile);
+    }
+    if (uri == null) {
+      // Nothing saved yet: save now, so the share always carries this session's recording.
+      exportToDownloads(context);
+      uri = lastExportedUri;
+      if (uri == null && lastExportedFile != null && lastExportedFile.exists()) {
+        uri =
+            FileProvider.getUriForFile(
+                context, context.getPackageName() + ".providers.FileProvider", lastExportedFile);
+      }
+    }
+    if (uri == null) {
+      File source = resolveFile(context);
+      if (source == null) {
+        return null;
+      }
+      uri =
+          FileProvider.getUriForFile(
+              context, context.getPackageName() + ".providers.FileProvider", source);
+    }
     Intent intent = new Intent(Intent.ACTION_SEND);
     intent.setType("text/plain");
     intent.putExtra(Intent.EXTRA_STREAM, uri);

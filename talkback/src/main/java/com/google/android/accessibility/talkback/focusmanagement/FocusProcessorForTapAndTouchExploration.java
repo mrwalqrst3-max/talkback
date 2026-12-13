@@ -411,8 +411,11 @@ public class FocusProcessorForTapAndTouchExploration {
       boolean tapOnNothing =
           lastFocusableNodeBeingTouched == null
               && KeyboardSwipeInterceptor.keyboardTyping(service);
+      // The node the touch picked is the one he means, so the normal tap path acts on it. Our
+      // recorded key is only used when the touch picked nothing, which happens when the keyboard
+      // redrew under the finger.
       boolean tookTap = false;
-      if (service != null && (tapOnKeyboard || tapOnNothing)) {
+      if (service != null && tapOnNothing) {
         tookTap = KeyboardSwipeInterceptor.clickFocusedKey(service);
       }
       FocusTrace.logNote(
@@ -427,6 +430,8 @@ public class FocusProcessorForTapAndTouchExploration {
               + tapOnNothing
               + " took="
               + tookTap
+              + " containmentTouching="
+              + com.google.android.accessibility.talkback.keyboard.KeyboardFocusContainment.isTouchInProgress()
               + " liftToType="
               + isEnableLiftToType()
               + " mayBeSingleTap="

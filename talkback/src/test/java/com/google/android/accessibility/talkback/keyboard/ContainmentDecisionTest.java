@@ -36,6 +36,7 @@ public class ContainmentDecisionTest {
       boolean hasSource) {
     return decide(
         /* hasKey= */ true,
+        /* touchInProgress= */ false,
         /* isFocusEvent= */ true,
         /* msSinceKeyFocus= */ 100,
         HOLD_MS,
@@ -53,6 +54,7 @@ public class ContainmentDecisionTest {
       boolean hasKey, boolean isFocusEvent, long msSinceKeyFocus, boolean sourceInKeyboard) {
     return decide(
         hasKey,
+        /* touchInProgress= */ false,
         isFocusEvent,
         msSinceKeyFocus,
         HOLD_MS,
@@ -116,5 +118,25 @@ public class ContainmentDecisionTest {
   @Test
   public void decide_focusStaysInsideTheKeyboard_doesNothing() {
     assertEquals(Reason.INSIDE_KEYBOARD, plain(true, true, 100, true));
+  }
+
+  @Test
+  public void decide_whileAFingerIsOnTheScreen_neverRestores() {
+    assertEquals(
+        Reason.TOUCH_IN_PROGRESS,
+        decide(
+            /* hasKey= */ true,
+            /* touchInProgress= */ true,
+            /* isFocusEvent= */ true,
+            /* msSinceKeyFocus= */ 100,
+            HOLD_MS,
+            /* hasSource= */ true,
+            /* sourceWindowKnown= */ true,
+            /* sourceInKeyboard= */ false,
+            /* keyboardOnScreen= */ true,
+            /* sourceEditable= */ true,
+            /* sourceInOurOwnApp= */ false,
+            /* sameWindowAsLastAppFocus= */ true,
+            /* keyRefreshes= */ true));
   }
 }

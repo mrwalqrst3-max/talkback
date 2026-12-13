@@ -1076,6 +1076,9 @@ public class TalkBackService extends AccessibilityServiceCompat
       // TODO: Could move the logic of TOUCH_INTERACTION related event handling out of
       // TalkBackService, and concentrated in a dedicated module such as ?
       isTouchInteracting = true;
+      // TalkBack OV: containment stands down for the length of a gesture, so a restore cannot
+      // replace the node the tap is about to act on.
+      KeyboardFocusContainment.setTouchInProgress(true);
       pipeline
           .getFeedbackReturner()
           .returnFeedback(EVENT_ID_UNTRACKED, Feedback.focus(RENEW_ENSURE_FOCUS));
@@ -1086,6 +1089,7 @@ public class TalkBackService extends AccessibilityServiceCompat
               Feedback.speech(INVALIDATE_FREQUENT_CONTENT_CHANGE_CACHE));
     } else if (eventType == AccessibilityEvent.TYPE_TOUCH_INTERACTION_END) {
       isTouchInteracting = false;
+      KeyboardFocusContainment.setTouchInProgress(false);
     } else if (eventType == AccessibilityEvent.TYPE_VIEW_HOVER_ENTER) {
       if (FeatureSupport.supportGestureDetection()) {
         TouchInteractionMonitor touchInteractionMonitor =

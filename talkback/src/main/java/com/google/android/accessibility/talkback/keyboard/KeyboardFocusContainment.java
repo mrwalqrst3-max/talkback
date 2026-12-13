@@ -48,6 +48,12 @@ public final class KeyboardFocusContainment {
    * into. A text field in any other window means he opened something, and we leave it alone.
    */
   private static int typingWindowId = -1;
+  /**
+   * Set between the start and the end of a touch gesture. While it is set the focus is not put
+   * back: a restore in the middle of a gesture replaces the node the tap was going to act on, and
+   * the tap then lands on nothing.
+   */
+  private static boolean touchInProgress;
 
   private KeyboardFocusContainment() {}
 
@@ -91,6 +97,16 @@ public final class KeyboardFocusContainment {
     return freshKey(windowMs) != null;
   }
 
+  /** Records that a touch gesture started or ended. */
+  public static void setTouchInProgress(boolean inProgress) {
+    touchInProgress = inProgress;
+  }
+
+  /** Whether a touch gesture is in progress right now. */
+  public static boolean isTouchInProgress() {
+    return touchInProgress;
+  }
+
   /** Forgets the key, for example when the keyboard closes. */
   public static void forget() {
     lastKey = null;
@@ -115,6 +131,7 @@ public final class KeyboardFocusContainment {
     ContainmentDecision.Reason reason =
         ContainmentDecision.decide(
             /* hasKey= */ key != null,
+            /* touchInProgress= */ touchInProgress,
             isFocusEvent,
             /* msSinceKeyFocus= */ SystemClock.uptimeMillis() - lastKeyAt,
             HOLD_MS,

@@ -33,6 +33,8 @@ public final class ContainmentDecision {
     NO_KEY,
     /** Not an accessibility-focus event; the focus cannot have moved the way we watch for. */
     NOT_FOCUS_EVENT,
+    /** A finger is on the screen. Restoring now would replace the node the tap is about to act on. */
+    TOUCH_IN_PROGRESS,
     /** The key was focused too long ago to say the user is still typing on it. */
     EXPIRED,
     /** The event carries no source node, so where the focus went is unknown. */
@@ -61,6 +63,7 @@ public final class ContainmentDecision {
    * Decides what to do about a focus event while the user is typing on a keyboard.
    *
    * @param hasKey whether a key inside a keyboard was focused recently
+   * @param touchInProgress whether a touch gesture is in progress
    * @param isFocusEvent whether the event is an accessibility-focus event
    * @param msSinceKeyFocus how long ago that key was focused
    * @param holdMs how long a key stays the place the focus belongs
@@ -75,6 +78,7 @@ public final class ContainmentDecision {
    */
   public static Reason decide(
       boolean hasKey,
+      boolean touchInProgress,
       boolean isFocusEvent,
       long msSinceKeyFocus,
       long holdMs,
@@ -88,6 +92,9 @@ public final class ContainmentDecision {
       boolean keyRefreshes) {
     if (!hasKey) {
       return Reason.NO_KEY;
+    }
+    if (touchInProgress) {
+      return Reason.TOUCH_IN_PROGRESS;
     }
     if (!isFocusEvent) {
       return Reason.NOT_FOCUS_EVENT;

@@ -524,6 +524,23 @@ public class DeveloperPrefFragment extends TalkbackBaseFragment {
             return true;
           });
     }
+    Preference prefTraceOnly = findPreference(getString(R.string.pref_trace_only_key));
+    if (prefTraceOnly != null) {
+      prefTraceOnly.setOnPreferenceChangeListener(
+          (preference, newValue) -> {
+            boolean on = Boolean.TRUE.equals(newValue);
+            // Passive mode exists to record a trace, so turning it on starts the recording too.
+            // Otherwise a passive session records nothing, saves nothing, and looks broken.
+            if (on) {
+              FocusTrace.setEnabled(context, true);
+              Preference trace = findPreference(getString(R.string.pref_focus_trace_key));
+              if (trace != null) {
+                trace.setChecked(true);
+              }
+            }
+            return true;
+          });
+    }
     Preference prefExport = findPreference(getString(R.string.pref_focus_trace_export_key));
     if (prefExport != null) {
       prefExport.setOnPreferenceClickListener(

@@ -312,9 +312,34 @@ public final class FocusTrace {
    *     the write failed
    */
   public static @Nullable String exportToDownloads(Context context) {
-    File source = resolveFile(context);
-    if (context == null || source == null || source.length() == 0) {
+    if (context == null) {
       return null;
+    }
+    File source = resolveFile(context);
+    if (source == null || source.length() == 0) {
+      // Nothing was recorded, but he asked to save: write a file that says so, with the build and
+      // the switches in it, instead of silently doing nothing. A file that names its build and
+      // says the session was empty is worth more than a missing file and a toast.
+      File dir = context.getExternalFilesDir(null);
+      if (dir == null) {
+        dir = context.getFilesDir();
+      }
+      if (dir == null) {
+        return null;
+      }
+      source = new File(dir, exportName(null));
+      try (OutputStream out = new FileOutputStream(source, false)) {
+        String line =
+            "trace start "
+                + new SimpleDateFormat("HH:mm:ss.SSS", Locale.US).format(new Date())
+                + " empty session: nothing was recorded before saving\n"
+                + "header "
+                + header(context)
+                + "\n";
+        out.write(line.getBytes(StandardCharsets.UTF_8));
+      } catch (IOException | RuntimeException e) {
+        return null;
+      }
     }
     String name = exportName(source);
     try {
